@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('TOP')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+
+<!--/*
+  Controller側で用意する想定のモデル属性:
+    searchForm     : SearchForm (region, difficulty, elevation)
+    regionList     : List<String>   例) ["関東", "甲信越", "関西"]
+    difficultyList : List<String>   例) ["初級", "中級", "上級"]
+    elevationList  : Map<String,String> 例) {"UNDER_1000":"1000m未満", ...}
+*/-->
+<main class="container py-5" style="max-width: 480px;">
+    <div class="mf-card p-4 p-md-5">
+
+        <div class="text-center mb-4">
+            <i class="bi bi-triangle-fill text-mf-navy" style="font-size: 2.2rem;"></i>
+            <h1 class="h4 mt-2 mb-1">MauFin</h1>
+            <p class="text-muted small mb-0">地図・位置情報で山を探す</p>
+        </div>
+
+        <form th:action="@{/search}" th:object="${searchForm}" method="get">
+
+            <div class="mb-3">
+                <label for="region" class="form-label small text-muted">地域</label>
+                <select id="region" th:field="*{region}" class="form-select">
+                    <option value="">選択してください</option>
+                    <option th:each="r : ${regionList}" th:value="${r}" th:text="${r}"></option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="difficulty" class="form-label small text-muted">難易度</label>
+                <select id="difficulty" th:field="*{difficulty}" class="form-select">
+                    <option value="">選択してください</option>
+                    <option th:each="d : ${difficultyList}" th:value="${d}" th:text="${d}"></option>
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label for="elevation" class="form-label small text-muted">標高</label>
+                <select id="elevation" th:field="*{elevation}" class="form-select">
+                    <option value="">選択してください</option>
+                    <option th:each="e : ${elevationList}" th:value="${e.key}" th:text="${e.value}"></option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-mf-primary w-100">
+                <i class="bi bi-search"></i> 検索
+            </button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

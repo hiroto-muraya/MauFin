@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('検索結果')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+
+<!--/*
+  Controller側で用意する想定のモデル属性:
+    searchForm : SearchForm (region, difficulty, elevation) ※検索条件の再表示用
+    mountains  : List<Mountain> (id, name, region, elevation, difficulty)
+*/-->
+<main class="container py-4" style="max-width: 560px;">
+    <div class="mf-card p-4">
+
+        <div class="d-flex align-items-center gap-2 mb-3">
+            <a th:href="@{/}" class="text-decoration-none text-dark"><i class="bi bi-arrow-left fs-5"></i></a>
+            <span class="fw-semibold">検索結果</span>
+            <span class="text-muted small" th:text="${mountains.size()} + '件'">0件</span>
+        </div>
+
+        <div class="mb-3">
+            <span class="badge badge-chip rounded-pill me-1 fw-normal px-3 py-2"
+                  th:if="${searchForm.region != null and !searchForm.region.isEmpty()}"
+                  th:text="${searchForm.region}">地域</span>
+            <span class="badge badge-chip rounded-pill me-1 fw-normal px-3 py-2"
+                  th:if="${searchForm.difficulty != null and !searchForm.difficulty.isEmpty()}"
+                  th:text="${searchForm.difficulty}">難易度</span>
+        </div>
+
+        <div class="d-flex flex-column gap-2">
+            <a th:each="mountain : ${mountains}"
+               th:href="@{/mountains/{id}(id=${mountain.id})}"
+               class="mf-list-item d-flex align-items-center gap-3 p-3">
+                <i class="bi bi-triangle-fill text-secondary"></i>
+                <div class="flex-grow-1">
+                    <div class="fw-semibold" th:text="${mountain.name}">山名</div>
+                    <div class="text-muted small">
+                        <i class="bi bi-geo-alt"></i>
+                        <span th:text="${mountain.region}">地域</span> ・
+                        <span th:text="${mountain.elevation} + 'm'">0m</span>
+                    </div>
+                </div>
+                <span class="badge rounded-pill fw-normal px-3 py-2"
+                      th:classappend="${mountain.difficulty == '初級'} ? 'badge-difficulty-easy' : (${mountain.difficulty == '中級'} ? 'badge-difficulty-mid' : 'badge-difficulty-hard')"
+                      th:text="${mountain.difficulty}">難易度</span>
+                <i class="bi bi-chevron-right text-muted"></i>
+            </a>
+        </div>
+
+        <div th:if="${mountains.isEmpty()}" class="text-center text-muted py-5">
+            <i class="bi bi-emoji-frown fs-2"></i>
+            <p class="mt-2 mb-0">条件に一致する山が見つかりませんでした</p>
+        </div>
+    </div>
+</main>
+</body>
+</html>

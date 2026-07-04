@@ -1,0 +1,96 @@
+:root {
+    --mf-navy: #1c3557;
+    --mf-blue: #2f6fed;
+    --mf-blue-hover: #2760d1;
+    --mf-border: #e5e7eb;
+    --mf-radius: 14px;
+}
+
+body {
+    background: #f4f5f7;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;
+}
+
+.navbar {
+    background: #fff !important;
+}
+
+.navbar-brand i {
+    color: var(--mf-navy);
+}
+
+/* 画面全体を包む白いカード */
+.mf-card {
+    background: #fff;
+    border: 1px solid var(--mf-border);
+    border-radius: var(--mf-radius);
+}
+
+/* 検索/決定ボタン */
+.btn-mf-primary {
+    background: var(--mf-blue);
+    border-color: var(--mf-blue);
+    color: #fff;
+    border-radius: 10px;
+    padding: .65rem 1rem;
+    font-weight: 500;
+}
+.btn-mf-primary:hover,
+.btn-mf-primary:focus {
+    background: var(--mf-blue-hover);
+    border-color: var(--mf-blue-hover);
+    color: #fff;
+}
+
+.form-select,
+.form-control {
+    border-radius: 10px;
+    border-color: var(--mf-border);
+    padding: .6rem .75rem;
+}
+.form-select:focus,
+.form-control:focus {
+    border-color: var(--mf-blue);
+    box-shadow: 0 0 0 .2rem rgba(47, 111, 237, .15);
+}
+
+/* 検索結果の山カード */
+.mf-list-item {
+    border: 1px solid var(--mf-border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: inherit;
+}
+.mf-list-item:hover {
+    background: #fafbfc;
+}
+
+/* 難易度バッジ(淡色ベース) */
+.badge-difficulty-easy {
+    background: #e6f4ea;
+    color: #1e7e34;
+}
+.badge-difficulty-mid {
+    background: #fdf1dc;
+    color: #b7791f;
+}
+.badge-difficulty-hard {
+    background: #fbe4e4;
+    color: #c53030;
+}
+
+.badge-chip {
+    background: #f4f5f7;
+    color: #555;
+    border: 1px solid var(--mf-border);
+}
+
+/* 詳細画面の統計カード */
+.mf-stat-card {
+    background: #f8f9fb;
+    border-radius: 10px;
+}
+
+.text-mf-navy {
+    color: var(--mf-navy);
+}
