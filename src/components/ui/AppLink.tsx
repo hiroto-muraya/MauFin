@@ -1,0 +1,60 @@
+"use client";
+
+import { Link, type LinkProps } from "react-aria-components";
+import { cn } from "@/lib/cn";
+
+export type AppLinkVariant =
+  | "brand"
+  | "navigation"
+  | "headerAction"
+  | "primary"
+  | "secondary";
+
+type AppLinkProps = LinkProps & {
+  variant?: AppLinkVariant;
+};
+
+const baseStyles = cn(
+  "outline-hidden",
+  "transition-[color,background-color,border-color,transform]",
+  "data-[focus-visible]:outline-focus data-[focus-visible]:outline-offset-4 data-[focus-visible]:outline-content-inverse",
+  "motion-reduce:transition-none",
+);
+
+const variantStyles: Record<AppLinkVariant, string> = {
+  brand: "shrink-0",
+  navigation:
+    "px-1 py-1 text-content-inverse data-[hovered]:text-content-inverse/80",
+  headerAction: cn(
+    "border-hairline border-white/30 bg-content-inverse/20 px-3 py-1.5 text-content-inverse sm:px-4",
+    "data-[hovered]:bg-content-inverse/30 data-[pressed]:bg-content-inverse/35",
+  ),
+  primary: cn(
+    "group flex min-h-18 w-[min(13.5rem,calc(100vw-2rem))] items-center justify-between px-4 py-3 text-content-inverse",
+    "bg-action-primary data-[hovered]:bg-action-primary-hover data-[pressed]:bg-action-primary-hover",
+  ),
+  secondary: cn(
+    "group flex min-h-18 w-[min(13.5rem,calc(100vw-2rem))] items-center justify-between px-4 py-3 text-content-inverse",
+    "border-ui border-content-inverse/35 bg-surface-inverse/65",
+    "data-[hovered]:bg-surface-inverse/80 data-[pressed]:bg-surface-inverse/90",
+  ),
+};
+
+export function AppLink({
+  className,
+  variant = "navigation",
+  ...props
+}: AppLinkProps) {
+  return (
+    <Link
+      {...props}
+      className={(renderProps) =>
+        cn(
+          baseStyles,
+          variantStyles[variant],
+          typeof className === "function" ? className(renderProps) : className,
+        )
+      }
+    />
+  );
+}
