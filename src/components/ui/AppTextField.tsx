@@ -1,0 +1,66 @@
+"use client";
+
+import {
+  FieldError,
+  Input,
+  Label,
+  Text,
+  TextField,
+  type TextFieldProps,
+} from "react-aria-components";
+import { cn } from "@/lib/cn";
+
+type AppTextFieldProps = Omit<TextFieldProps, "className" | "children"> & {
+  label: string;
+  /** input名。サーバー側のエラーキーと一致させる。 */
+  name: string;
+  description?: string;
+  placeholder?: string;
+  autoComplete?: string;
+  className?: string;
+};
+
+export function AppTextField({
+  label,
+  description,
+  placeholder,
+  autoComplete,
+  className,
+  ...props
+}: AppTextFieldProps) {
+  return (
+    <TextField {...props} className={cn("flex flex-col gap-1.5", className)}>
+      <Label className="text-sm font-medium text-content-inverse">
+        {label}
+        {props.isRequired ? (
+          <span className="ml-1 text-feedback-danger" aria-hidden="true">
+            *
+          </span>
+        ) : null}
+      </Label>
+
+      <Input
+        placeholder={placeholder}
+        autoComplete={autoComplete}
+        className={cn(
+          "w-full border-ui border-content-inverse/25 bg-surface-field px-3 py-2.5",
+          "text-content-inverse placeholder:text-content-inverse/40",
+          "outline-hidden transition-[border-color,background-color]",
+          "data-[hovered]:border-content-inverse/40",
+          "data-[focused]:border-action-primary data-[focused]:outline-focus data-[focused]:outline-offset-2 data-[focused]:outline-action-primary",
+          "data-[invalid]:border-feedback-danger",
+          "data-[disabled]:opacity-60",
+          "motion-reduce:transition-none",
+        )}
+      />
+
+      {description ? (
+        <Text slot="description" className="text-xs text-content-inverse/70">
+          {description}
+        </Text>
+      ) : null}
+
+      <FieldError className="text-sm text-feedback-danger" />
+    </TextField>
+  );
+}

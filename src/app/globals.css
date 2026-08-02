@@ -7,6 +7,9 @@
   --color-action-primary: var(--theme-color-action-primary);
   --color-action-primary-hover: var(--theme-color-action-primary-hover);
   --color-surface-inverse: var(--theme-color-surface-inverse);
+  --color-surface-field: var(--theme-color-surface-field);
+  --color-feedback-danger: var(--theme-color-feedback-danger);
+  --color-feedback-success: var(--theme-color-feedback-success);
   --color-scrim: var(--theme-color-scrim);
 
   --border-width-hairline: 0.5px;
