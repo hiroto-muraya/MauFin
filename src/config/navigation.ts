@@ -1,10 +1,35 @@
 export const APP_ROUTES = {
   home: "/",
+  login: "/login",
+  signUp: "/signup",
+  authConfirm: "/auth/confirm",
   search: "/search",
   plans: "/plans",
   newRecord: "/records/new",
   myPage: "/mypage",
 } as const;
+
+/** 未ログインでも閲覧できる画面。これ以外はproxyでログイン画面へ退避させる。 */
+export const PUBLIC_ROUTE_PREFIXES = [
+  APP_ROUTES.login,
+  APP_ROUTES.signUp,
+  "/auth",
+] as const;
+
+/** ログイン済みの場合はトップ画面へ戻す画面。 */
+export const GUEST_ONLY_ROUTE_PREFIXES = [
+  APP_ROUTES.login,
+  APP_ROUTES.signUp,
+] as const;
+
+export function matchesRoutePrefix(
+  pathname: string,
+  prefixes: readonly string[],
+): boolean {
+  return prefixes.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
 
 export const HEADER_NAVIGATION_ITEMS = [
   { href: APP_ROUTES.search, label: "山を探す" },
