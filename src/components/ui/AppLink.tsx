@@ -8,7 +8,10 @@ export type AppLinkVariant =
   | "navigation"
   | "headerAction"
   | "primary"
-  | "secondary";
+  | "secondary"
+  | "chip"
+  | "chipCurrent"
+  | "action";
 
 type AppLinkProps = LinkProps & {
   variant?: AppLinkVariant;
@@ -37,6 +40,22 @@ const variantStyles: Record<AppLinkVariant, string> = {
     "group flex min-h-18 w-[min(13.5rem,calc(100vw-2rem))] items-center justify-between px-4 py-3 text-content-inverse",
     "border-ui border-content-inverse/35 bg-surface-inverse/65",
     "data-[hovered]:bg-surface-inverse/80 data-[pressed]:bg-surface-inverse/90",
+  ),
+  // 絞り込みや並び替えの選択肢。選択中は chipCurrent を使う。
+  chip: cn(
+    "inline-flex items-center px-3 py-1.5 text-sm text-content-inverse",
+    "border-ui border-content-inverse/35 bg-surface-inverse/65",
+    "data-[hovered]:bg-surface-inverse/85 data-[pressed]:bg-surface-inverse/90",
+  ),
+  chipCurrent: cn(
+    "inline-flex items-center px-3 py-1.5 text-sm font-bold text-content-inverse",
+    "border-ui border-action-primary bg-action-primary",
+    "data-[hovered]:bg-action-primary-hover data-[pressed]:bg-action-primary-hover",
+  ),
+  // AppButton の primary と同じ見た目で、遷移を伴う主要導線に使う。
+  action: cn(
+    "inline-flex min-h-12 items-center justify-center px-4 py-3 font-bold text-content-inverse",
+    "bg-action-primary data-[hovered]:bg-action-primary-hover data-[pressed]:bg-action-primary-hover",
   ),
 };
 

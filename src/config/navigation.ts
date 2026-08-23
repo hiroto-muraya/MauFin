@@ -4,6 +4,7 @@ export const APP_ROUTES = {
   signUp: "/signup",
   authConfirm: "/auth/confirm",
   search: "/search",
+  searchResults: "/search/results",
   plans: "/plans",
   newRecord: "/records/new",
   myPage: "/mypage",
