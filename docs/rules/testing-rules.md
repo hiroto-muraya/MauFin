@@ -90,8 +90,8 @@ E2Eは開発サーバーを必要とします。起動済みであればそれ�
 `authenticated`プロジェクトには、テスト専用のアカウントが必要です。`.env.local`（git管理外）に設定します。
 
 ```
-E2E_EMAIL=<テスト用アカウントのメールアドレス>
-E2E_PASSWORD=<パスワード>
+TEST_USER_EMAIL=<テスト用アカウントのメールアドレス>
+TEST_USER_PASSWORD=<パスワード>
 ```
 
 未設定の場合、`setup`が理由を添えて失敗します。`guest`プロジェクトは認証情報が無くても動くため、`pnpm exec playwright test --project=guest`だけなら設定不要です。

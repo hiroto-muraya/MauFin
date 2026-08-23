@@ -20,7 +20,7 @@ test("ログイン中のアカウント情報を表示する", async ({ page }) 
 
   const account = page.getByRole("region", { name: "アカウント情報" });
   await expect(account).toBeVisible();
-  await expect(account).toContainText(process.env.E2E_EMAIL ?? "");
+  await expect(account).toContainText(process.env.TEST_USER_EMAIL ?? "");
 });
 
 test("ログイン済みならログイン画面には留まらずトップへ戻される", async ({

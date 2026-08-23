@@ -9,14 +9,40 @@ import { SEARCH_FIELD } from "../../src/lib/mountains/criteria";
  * 「URL → Server Component → Supabase → 描画」がつながっていることに絞る。
  */
 
-/** 一覧のカード。件数と中身の検証に使う。 */
+/** 一覧のカード。適用中の条件表示にも同じ文字列が出るため、必ずここを起点に数える。 */
 function cards(page: Page) {
   return page.getByRole("article");
 }
 
+/**
+ * 検索を実行して一覧の描画完了まで待つ。
+ * URLの変化だけでは loading.tsx の骨組みが出ている最中に進んでしまう。
+ */
 async function search(page: Page): Promise<void> {
   await page.getByRole("button", { name: "検索" }).click();
-  await page.waitForURL(new RegExp(`${APP_ROUTES.searchResults}`));
+  await page.waitForURL(new RegExp(APP_ROUTES.searchResults));
+  await expect(page.getByRole("heading", { name: "検索結果" })).toBeVisible();
+}
+
+/** プルダウンから選ぶ。 */
+async function choose(
+  page: Page,
+  field: RegExp,
+  optionLabel: string,
+): Promise<void> {
+  await page.getByRole("button", { name: field }).click();
+  await page.getByRole("option", { name: optionLabel }).click();
+}
+
+/**
+ * 日帰り可否を選ぶ。
+ * react-aria のラジオは視覚的に隠れた input のため、ラベル側を押す。
+ */
+async function chooseDayTrip(page: Page, label: string): Promise<void> {
+  await page
+    .getByRole("radiogroup", { name: "日帰り可否" })
+    .getByText(label, { exact: true })
+    .click();
 }
 
 test("トップ画面から検索画面へ入れる", async ({ page }) => {
@@ -35,18 +61,18 @@ test("初期状態の検索は日帰りできる山だけを返す", async ({ pa
   const count = await cards(page).count();
   expect(count).toBeGreaterThan(0);
 
-  await expect(page.getByText("日帰り不可")).toHaveCount(0);
-  await expect(page.getByText("日帰り可")).toHaveCount(count);
+  await expect(cards(page).getByText("日帰り可")).toHaveCount(count);
+  await expect(cards(page).getByText("日帰り不可")).toHaveCount(0);
 });
 
 test("「指定なし」にすると日帰りできない山も含まれる", async ({ page }) => {
   await page.goto(APP_ROUTES.search);
 
-  await page.getByRole("radio", { name: "指定なし" }).click();
+  await chooseDayTrip(page, "指定なし");
   await search(page);
 
   const total = await cards(page).count();
-  const stayRequired = await page.getByText("日帰り不可").count();
+  const stayRequired = await cards(page).getByText("日帰り不可").count();
 
   expect(stayRequired).toBeGreaterThan(0);
   expect(total).toBeGreaterThan(stayRequired);
@@ -55,9 +81,8 @@ test("「指定なし」にすると日帰りできない山も含まれる", as
 test("地域を選ぶとその地域の山だけになる", async ({ page }) => {
   await page.goto(APP_ROUTES.search);
 
-  await page.getByRole("button", { name: /地域/ }).click();
-  await page.getByRole("option", { name: "長野県" }).click();
-  await page.getByRole("radio", { name: "指定なし" }).click();
+  await choose(page, /地域/, "長野県");
+  await chooseDayTrip(page, "指定なし");
   await search(page);
 
   expect(new URL(page.url()).searchParams.get(SEARCH_FIELD.region)).toBe(
@@ -66,20 +91,21 @@ test("地域を選ぶとその地域の山だけになる", async ({ page }) => 
 
   const count = await cards(page).count();
   expect(count).toBeGreaterThan(0);
-  await expect(page.getByText("長野県")).toHaveCount(count);
+  await expect(cards(page).getByText("長野県")).toHaveCount(count);
 });
 
 test("検索条件がURLに残り、開き直しても同じ結果になる", async ({ page }) => {
   await page.goto(APP_ROUTES.search);
 
-  await page.getByRole("button", { name: /難易度/ }).click();
-  await page.getByRole("option", { name: "初級" }).click();
+  await choose(page, /難易度/, "初級");
   await search(page);
 
   const url = page.url();
   const namesBefore = await cards(page).getByRole("heading").allInnerTexts();
+  expect(namesBefore.length).toBeGreaterThan(0);
 
   await page.goto(url);
+  await expect(page.getByRole("heading", { name: "検索結果" })).toBeVisible();
   const namesAfter = await cards(page).getByRole("heading").allInnerTexts();
 
   expect(namesAfter).toEqual(namesBefore);
@@ -87,23 +113,21 @@ test("検索条件がURLに残り、開き直しても同じ結果になる", as
 
 test("並び替えると画面上の標高が低い順になる", async ({ page }) => {
   await page.goto(APP_ROUTES.search);
-  await page.getByRole("radio", { name: "指定なし" }).click();
+  await chooseDayTrip(page, "指定なし");
   await search(page);
 
   await page.getByRole("link", { name: "標高が低い順" }).click();
   await expect(page).toHaveURL(/sort=elevation/);
+  await expect(page.getByRole("heading", { name: "検索結果" })).toBeVisible();
 
-  const elevations = await page
-    .getByRole("article")
-    .locator("text=/\\d+m/")
-    .allInnerTexts();
-  const values = elevations.map((text) => {
-    const matched = text.match(/(\d+)m/);
-    return Number(matched?.[1] ?? 0);
-  });
+  const texts = await cards(page).allInnerTexts();
+  const elevations = texts.map((text) =>
+    Number(text.match(/(\d+)m/)?.[1] ?? 0),
+  );
 
-  expect(values.length).toBeGreaterThan(1);
-  expect(values).toEqual([...values].sort((a, b) => a - b));
+  expect(elevations.length).toBeGreaterThan(1);
+  expect(elevations).not.toContain(0);
+  expect(elevations).toEqual([...elevations].sort((a, b) => a - b));
 });
 
 test("選択中の並び順が分かる", async ({ page }) => {
@@ -120,14 +144,13 @@ test("結果が0件なら条件を保ったまま検索画面へ戻せる", asyn
   await page.goto(APP_ROUTES.search);
 
   // 山を登録していない県を選ぶと必ず0件になる。
-  await page.getByRole("button", { name: /地域/ }).click();
-  await page.getByRole("option", { name: "沖縄県" }).click();
+  await choose(page, /地域/, "沖縄県");
   await search(page);
 
   await expect(
     page.getByRole("heading", { name: "条件に合う山が見つかりませんでした" }),
   ).toBeVisible();
-  await expect(page.getByRole("article")).toHaveCount(0);
+  await expect(cards(page)).toHaveCount(0);
 
   await page.getByRole("link", { name: "検索条件を変える" }).click();
 
@@ -138,8 +161,7 @@ test("結果が0件なら条件を保ったまま検索画面へ戻せる", asyn
 test("適用中の条件を一覧画面に表示する", async ({ page }) => {
   await page.goto(APP_ROUTES.search);
 
-  await page.getByRole("button", { name: /標高/ }).click();
-  await page.getByRole("option", { name: "2000m以上" }).click();
+  await choose(page, /標高/, "2000m以上");
   await search(page);
 
   const applied = page.getByRole("list", { name: "適用中の検索条件" });
