@@ -23,9 +23,17 @@ export default defineConfig({
     video: "retain-on-failure",
   },
   projects: [
-    { name: "setup", testMatch: /.*\.setup\.ts/ },
+    // ログインを1回だけ実行し、Cookieを使い回す。
+    { name: "setup", testMatch: /auth\.setup\.ts/ },
+    // 未ログインの検証。setupを待たないのでsetupと並行して走る。
     {
-      name: "chromium",
+      name: "guest",
+      testDir: "./e2e/guest",
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      name: "authenticated",
+      testDir: "./e2e/authenticated",
       use: {
         ...devices["Desktop Chrome"],
         storageState: STORAGE_STATE_PATH,
