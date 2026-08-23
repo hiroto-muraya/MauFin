@@ -19,6 +19,12 @@ export type AppSelectOption = {
   label: string;
 };
 
+/**
+ * プルダウンの最大高さ(px)。18remに相当する。
+ * 画面が低い場合は react-aria が残りの表示領域に合わせてこれより小さく縮める。
+ */
+const POPOVER_MAX_HEIGHT = 288;
+
 type AppSelectProps = Omit<
   SelectProps<AppSelectOption>,
   "className" | "children"
@@ -71,12 +77,17 @@ export function AppSelect({
       <FieldError className="text-sm text-feedback-danger" />
 
       <Popover
+        maxHeight={POPOVER_MAX_HEIGHT}
         className={cn(
           "w-[var(--trigger-width)] border-ui border-content-inverse/25 bg-surface-inverse",
+          // react-aria が表示領域に応じて max-height をインラインで当てる。
+          // 中身がそれを超えても背景の外へ描画されないよう切り落とす。
+          "overflow-hidden",
           "shadow-lg shadow-scrim/40",
         )}
       >
-        <ListBox className="max-h-72 overflow-auto p-1 outline-hidden">
+        {/* Popover に当たった max-height を受け継ぐ。固定値にすると画面が低いときにはみ出す。 */}
+        <ListBox className="max-h-[inherit] overflow-auto p-1 outline-hidden">
           {options.map((option) => (
             <ListBoxItem
               key={option.value}
