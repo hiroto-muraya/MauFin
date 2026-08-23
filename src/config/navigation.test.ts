@@ -1,0 +1,83 @@
+import { describe, expect, it } from "vitest";
+import {
+  APP_ROUTES,
+  GUEST_ONLY_ROUTE_PREFIXES,
+  matchesRoutePrefix,
+  PUBLIC_ROUTE_PREFIXES,
+} from "@/config/navigation";
+
+describe("matchesRoutePrefix", () => {
+  it("完全一致を判定する", () => {
+    expect(matchesRoutePrefix("/login", ["/login"])).toBe(true);
+  });
+
+  it("配下のパスを判定する", () => {
+    expect(matchesRoutePrefix("/auth/confirm", ["/auth"])).toBe(true);
+    expect(matchesRoutePrefix("/auth/a/b", ["/auth"])).toBe(true);
+  });
+
+  it("区切りをまたがない前方一致は一致とみなさない", () => {
+    // /loginx が /login の保護対象から漏れると、意図せず公開されてしまう。
+    expect(matchesRoutePrefix("/loginx", ["/login"])).toBe(false);
+    expect(matchesRoutePrefix("/authentication", ["/auth"])).toBe(false);
+  });
+
+  it("無関係なパスを弾く", () => {
+    expect(matchesRoutePrefix("/search", ["/login", "/signup"])).toBe(false);
+    expect(matchesRoutePrefix("/", ["/login"])).toBe(false);
+  });
+
+  it("候補が空なら常に一致しない", () => {
+    expect(matchesRoutePrefix("/login", [])).toBe(false);
+  });
+});
+
+describe("ルートの公開範囲", () => {
+  it("検索画面と一覧画面は認証が必要な扱いになっている", () => {
+    expect(matchesRoutePrefix(APP_ROUTES.search, PUBLIC_ROUTE_PREFIXES)).toBe(
+      false,
+    );
+    expect(
+      matchesRoutePrefix(APP_ROUTES.searchResults, PUBLIC_ROUTE_PREFIXES),
+    ).toBe(false);
+  });
+
+  it("マイページとトップは認証が必要な扱いになっている", () => {
+    expect(matchesRoutePrefix(APP_ROUTES.myPage, PUBLIC_ROUTE_PREFIXES)).toBe(
+      false,
+    );
+    expect(matchesRoutePrefix(APP_ROUTES.home, PUBLIC_ROUTE_PREFIXES)).toBe(
+      false,
+    );
+  });
+
+  it("ログインと新規登録は未ログインでも見られる", () => {
+    expect(matchesRoutePrefix(APP_ROUTES.login, PUBLIC_ROUTE_PREFIXES)).toBe(
+      true,
+    );
+    expect(matchesRoutePrefix(APP_ROUTES.signUp, PUBLIC_ROUTE_PREFIXES)).toBe(
+      true,
+    );
+    expect(
+      matchesRoutePrefix(APP_ROUTES.authConfirm, PUBLIC_ROUTE_PREFIXES),
+    ).toBe(true);
+  });
+
+  it("ログイン済みならログイン画面と新規登録画面には留まらせない", () => {
+    expect(
+      matchesRoutePrefix(APP_ROUTES.login, GUEST_ONLY_ROUTE_PREFIXES),
+    ).toBe(true);
+    expect(
+      matchesRoutePrefix(APP_ROUTES.signUp, GUEST_ONLY_ROUTE_PREFIXES),
+    ).toBe(true);
+    expect(
+      matchesRoutePrefix(APP_ROUTES.search, GUEST_ONLY_ROUTE_PREFIXES),
+    ).toBe(false);
+  });
+
+  it("一覧画面のパスは検索画面の配下にある", () => {
+    expect(APP_ROUTES.searchResults.startsWith(`${APP_ROUTES.search}/`)).toBe(
+      true,
+    );
+  });
+});
