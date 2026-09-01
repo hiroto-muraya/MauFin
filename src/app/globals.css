@@ -57,3 +57,25 @@
 @utility outline-focus {
   outline-width: var(--outline-width-focus);
 }
+
+/*
+ * アイコンの2層。色はテーマ変数を参照するため、svg要素に
+ * --theme-icon-color-* を上書きすればその場だけ配色を変えられる。
+ */
+@utility icon-face-main {
+  fill: var(--theme-icon-color-main);
+  fill-opacity: var(--theme-icon-fill-opacity);
+}
+
+@utility icon-face-sub {
+  fill: var(--theme-icon-color-sub);
+  fill-opacity: var(--theme-icon-fill-opacity);
+}
+
+/* 輪郭。角の尖りが小さい表示サイズで刺さって見えないよう丸めておく。 */
+@utility icon-edge {
+  stroke: var(--theme-icon-color-main);
+  stroke-width: var(--theme-icon-stroke-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
