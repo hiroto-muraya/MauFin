@@ -37,6 +37,16 @@ export type IconShape =
     });
 
 /**
+ * ホバー時の動き方。
+ *
+ * - `lift`    2色の重なりが濃くなり、少しだけ手前に出る（既定）
+ * - `forward` `lift` に加えて、矢じりが進む向きへ伸びる
+ * - `down`    `lift` に加えて、三角が下がる
+ * - `spin`    `lift` に加えて、全体がわずかに回る
+ */
+export type IconMotion = "lift" | "forward" | "down" | "spin";
+
+/**
  * 形の同一性を表す文字列。React の key に使う。
  * 1つのアイコンの中に同じ座標の形は現れないため、これで一意になる。
  */

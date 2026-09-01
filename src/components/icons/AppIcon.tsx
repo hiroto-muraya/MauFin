@@ -3,10 +3,16 @@ import { cn } from "@/lib/cn";
 import {
   ICON_VIEW_BOX,
   type IconLayer,
+  type IconMotion,
   type IconShape,
   iconShapeKey,
 } from "./geometry";
-import { type AppIconName, ICON_SHAPES } from "./registry";
+import {
+  type AppIconName,
+  DEFAULT_ICON_MOTION,
+  ICON_MOTIONS,
+  ICON_SHAPES,
+} from "./registry";
 
 export type AppIconSize = "xs" | "sm" | "md" | "lg" | "xl";
 
@@ -26,6 +32,14 @@ const sizeStyles: Record<AppIconSize, string> = {
 const faceStyles: Record<IconLayer, string> = {
   main: "icon-face-main",
   sub: "icon-face-sub",
+};
+
+/** ホバー時の動き。実際の動きは globals.css が持つ。 */
+const motionStyles: Record<IconMotion, string> = {
+  lift: "icon-motion-lift",
+  forward: "icon-motion-forward",
+  down: "icon-motion-down",
+  spin: "icon-motion-spin",
 };
 
 type IconColors = {
@@ -64,6 +78,7 @@ function toColorStyle(colors: IconColors | undefined): CSSProperties {
 
 function shapeStyles(shape: IconShape): string {
   return cn(
+    "icon-shape",
     shape.fill === undefined ? "fill-none" : faceStyles[shape.fill],
     shape.stroke === true ? "icon-edge" : "stroke-none",
   );
@@ -113,7 +128,10 @@ function renderShape(shape: IconShape) {
 
 /**
  * 2色の半透明な面を重ねた幾何アイコン。
- * 色・不透明度・線幅は `APP_ICON_THEME` から流し込まれるCSS変数で決まる。
+ * 色・不透明度・線幅・動きは `APP_ICON_THEME` から流し込まれるCSS変数で決まる。
+ *
+ * ホバー時の動きは、押せる要素に付く data-hovered を親として拾うCSSに任せている。
+ * アイコン側でホバーを検知すると、ボタンの端を触ったときに反応しなくなる。
  */
 export function AppIcon({
   name,
@@ -123,11 +141,17 @@ export function AppIcon({
   className,
 }: AppIconProps) {
   const isDecorative = label === undefined;
+  const motion = ICON_MOTIONS[name] ?? DEFAULT_ICON_MOTION;
 
   return (
     <svg
       viewBox={ICON_VIEW_BOX}
-      className={cn("shrink-0", sizeStyles[size], className)}
+      className={cn(
+        "icon-root shrink-0",
+        sizeStyles[size],
+        motionStyles[motion],
+        className,
+      )}
       style={toColorStyle(colors)}
       role={isDecorative ? undefined : "img"}
       aria-hidden={isDecorative ? true : undefined}

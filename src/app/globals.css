@@ -79,3 +79,82 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/*
+ * アイコンのホバー時の動き。
+ *
+ * 押せる要素にreact-ariaが付ける data-hovered / data-pressed / data-focus-visible
+ * を親として拾うため、アイコン側は「どう動くか」だけを持てばよい。
+ * キーボード操作でも同じ反応が返るよう、focus-visible も同じ扱いにする。
+ */
+.icon-root {
+  transition:
+    scale var(--theme-icon-motion-duration) var(--theme-icon-motion-ease),
+    rotate var(--theme-icon-motion-duration) var(--theme-icon-motion-ease),
+    translate var(--theme-icon-motion-duration) var(--theme-icon-motion-ease);
+}
+
+/*
+ * 形の変形はviewBoxを基準にする。
+ * 既定の fill-box では形ごとに原点が変わり、重ねた2色がばらばらに動いてしまう。
+ */
+.icon-shape {
+  transform-box: view-box;
+  transform-origin: center;
+  transition:
+    translate var(--theme-icon-motion-duration) var(--theme-icon-motion-ease),
+    fill-opacity var(--theme-icon-motion-duration) var(--theme-icon-motion-ease);
+}
+
+/* 全アイコン共通の反応。2色の重なりが濃くなり、少しだけ手前に出る。 */
+:is([data-hovered], [data-pressed], [data-focus-visible]) .icon-root {
+  scale: var(--theme-icon-hover-scale);
+}
+
+:is([data-hovered], [data-pressed], [data-focus-visible]) .icon-face-sub {
+  fill-opacity: var(--theme-icon-fill-opacity-hover);
+}
+
+/* 進む向きを持つアイコン。矢じりだけが先へ伸び、軸は残る。 */
+:is([data-hovered], [data-pressed], [data-focus-visible])
+  .icon-motion-forward
+  .icon-face-sub {
+  translate: var(--theme-icon-motion-shift) 0;
+}
+
+:is([data-hovered], [data-pressed], [data-focus-visible]) .icon-motion-forward {
+  translate: 2px 0;
+}
+
+/* 下に開くことを示すアイコン。 */
+:is([data-hovered], [data-pressed], [data-focus-visible])
+  .icon-motion-down
+  .icon-face-sub {
+  translate: 0 var(--theme-icon-motion-shift);
+}
+
+/* 星だけは回して、評価の手触りを出す。 */
+:is([data-hovered], [data-pressed], [data-focus-visible]) .icon-motion-spin {
+  rotate: 18deg;
+}
+
+/*
+ * 動きを減らす設定では、位置と角度を変えない。
+ * 色の濃さは動きではないため残し、反応が無くなってしまわないようにする。
+ */
+@media (prefers-reduced-motion: reduce) {
+  .icon-root,
+  .icon-shape {
+    transition: none;
+  }
+
+  :is([data-hovered], [data-pressed], [data-focus-visible]) .icon-root {
+    scale: none;
+    rotate: none;
+    translate: none;
+  }
+
+  :is([data-hovered], [data-pressed], [data-focus-visible]) .icon-shape {
+    translate: none;
+  }
+}

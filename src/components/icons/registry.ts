@@ -1,4 +1,4 @@
-import type { IconShape } from "./geometry";
+import type { IconMotion, IconShape } from "./geometry";
 
 /**
  * アイコンの形の一覧。
@@ -94,7 +94,8 @@ export const ICON_SHAPES = {
 
   /** 右向きの矢印。次の画面へ進む導線。 */
   arrowRight: [
-    { shape: "line", x1: 5, y1: 21, x2: 25, y2: 21, stroke: true },
+    // 軸は矢じりへ十分に差し込んでおく。ホバーで矢じりだけが前へ出ても切れないようにする。
+    { shape: "line", x1: 5, y1: 21, x2: 27, y2: 21, stroke: true },
     { shape: "path", d: "M38 21L24 30V12L38 21Z", fill: "sub" },
   ],
 
@@ -188,3 +189,19 @@ export const ICON_SHAPES = {
 export type AppIconName = keyof typeof ICON_SHAPES;
 
 export const APP_ICON_NAMES = Object.keys(ICON_SHAPES) as AppIconName[];
+
+/**
+ * 既定と違う動きをするアイコン。
+ *
+ * 動きは絵の意味に沿うものだけに絞る。すべてに固有の動きを与えると、
+ * 画面のあちこちが勝手に動いて操作の手掛かりにならなくなる。
+ */
+export const ICON_MOTIONS: Partial<Record<AppIconName, IconMotion>> = {
+  arrowRight: "forward",
+  login: "forward",
+  logout: "forward",
+  caretDown: "down",
+  star: "spin",
+};
+
+export const DEFAULT_ICON_MOTION: IconMotion = "lift";

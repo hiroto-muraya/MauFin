@@ -77,11 +77,7 @@ export default function Home() {
                 </span>
               </span>
             </span>
-            <AppIcon
-              name="arrowRight"
-              size="md"
-              className="transition-transform group-data-[hovered]:translate-x-1 motion-reduce:transition-none"
-            />
+            <AppIcon name="arrowRight" size="md" />
           </AppLink>
         ))}
       </nav>

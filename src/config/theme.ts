@@ -34,6 +34,19 @@ export const APP_ICON_THEME = {
   fillOpacity: 0.5,
   /** 線幅。ICON_VIEW_BOX の座標系（42）での値。 */
   strokeWidth: 4,
+
+  /**
+   * ホバー時のsub色の不透明度。
+   * 2色の重なりが濃くなることを、全アイコン共通の反応にしている。
+   */
+  fillOpacityHover: 0.8,
+  /** ホバー時の拡大率。 */
+  hoverScale: 1.08,
+  /** 動くアイコンの移動量。ICON_VIEW_BOX の座標系での値。 */
+  motionShift: 3,
+  motionDuration: "220ms",
+  /** ホーム画面の演出と同じイージングを使い、アプリ全体で動きの質感を揃える。 */
+  motionEase: "cubic-bezier(0.22, 1, 0.36, 1)",
 } as const;
 
 type ThemeCustomProperties = CSSProperties &
@@ -56,4 +69,9 @@ export const APP_THEME_STYLE: ThemeCustomProperties = {
   "--theme-icon-color-sub": APP_ICON_THEME.colorSub,
   "--theme-icon-fill-opacity": String(APP_ICON_THEME.fillOpacity),
   "--theme-icon-stroke-width": String(APP_ICON_THEME.strokeWidth),
+  "--theme-icon-fill-opacity-hover": String(APP_ICON_THEME.fillOpacityHover),
+  "--theme-icon-hover-scale": String(APP_ICON_THEME.hoverScale),
+  "--theme-icon-motion-shift": `${APP_ICON_THEME.motionShift}px`,
+  "--theme-icon-motion-duration": APP_ICON_THEME.motionDuration,
+  "--theme-icon-motion-ease": APP_ICON_THEME.motionEase,
 };
