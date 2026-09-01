@@ -52,7 +52,12 @@ function ResultsBody({ result, criteria, backToSearchHref }: ResultsBodyProps) {
         <p className="text-sm text-content-inverse/80">
           {MOUNTAIN_EMPTY_DESCRIPTION}
         </p>
-        <AppLink href={backToSearchHref} variant="action" className="mt-1">
+        <AppLink
+          href={backToSearchHref}
+          variant="action"
+          icon="filter"
+          className="mt-1"
+        >
           検索条件を変える
         </AppLink>
       </section>
@@ -76,7 +81,12 @@ function ResultsBody({ result, criteria, backToSearchHref }: ResultsBodyProps) {
         ))}
       </ul>
 
-      <AppLink href={backToSearchHref} variant="chip" className="self-start">
+      <AppLink
+        href={backToSearchHref}
+        variant="chip"
+        icon="filter"
+        className="self-start"
+      >
         検索条件を変える
       </AppLink>
     </>

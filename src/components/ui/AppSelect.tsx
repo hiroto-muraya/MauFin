@@ -12,6 +12,7 @@ import {
   SelectValue,
   Text,
 } from "react-aria-components";
+import { AppIcon, type AppIconName } from "@/components/icons";
 import { cn } from "@/lib/cn";
 
 export type AppSelectOption = {
@@ -33,6 +34,8 @@ type AppSelectProps = Omit<
   /** input名。送信されるURLパラメータ名と一致させる。 */
   name: string;
   options: readonly AppSelectOption[];
+  /** ラベルの前に置くアイコン。装飾なので読み上げ名は変わらない。 */
+  icon?: AppIconName;
   description?: string;
   className?: string;
 };
@@ -40,13 +43,15 @@ type AppSelectProps = Omit<
 export function AppSelect({
   label,
   options,
+  icon,
   description,
   className,
   ...props
 }: AppSelectProps) {
   return (
     <Select {...props} className={cn("flex flex-col gap-1.5", className)}>
-      <Label className="text-sm font-medium text-content-inverse">
+      <Label className="flex items-center gap-1.5 text-sm font-medium text-content-inverse">
+        {icon === undefined ? null : <AppIcon name={icon} size="sm" />}
         {label}
       </Label>
 
@@ -63,9 +68,7 @@ export function AppSelect({
         )}
       >
         <SelectValue className="truncate" />
-        <span aria-hidden="true" className="shrink-0 text-xs leading-none">
-          ▼
-        </span>
+        <AppIcon name="caretDown" size="xs" />
       </Button>
 
       {description ? (

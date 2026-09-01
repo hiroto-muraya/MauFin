@@ -86,9 +86,9 @@ export const ELEVATION_RANGE_KEYS = Object.keys(
 
 /** 並び替えの選択肢。標高は既存APIに合わせて昇順のみ扱う。 */
 export const SORT_OPTIONS = [
-  { value: "name", label: "山名順" },
-  { value: "elevation", label: "標高が低い順" },
-  { value: "difficulty", label: "難易度順" },
+  { value: "name", label: "山名順", icon: "sortName" },
+  { value: "elevation", label: "標高が低い順", icon: "height" },
+  { value: "difficulty", label: "難易度順", icon: "star" },
 ] as const;
 
 export type SortKey = (typeof SORT_OPTIONS)[number]["value"];

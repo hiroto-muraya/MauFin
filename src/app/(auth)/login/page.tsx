@@ -35,6 +35,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         アカウントをお持ちでない場合は{" "}
         <AppLink
           href={APP_ROUTES.signUp}
+          icon="userAdd"
           className="font-bold text-content-inverse underline underline-offset-4 data-[hovered]:text-content-inverse/80"
         >
           新規登録

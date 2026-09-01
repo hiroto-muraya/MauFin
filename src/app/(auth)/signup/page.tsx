@@ -24,6 +24,7 @@ export default function SignUpPage() {
         既にアカウントをお持ちの場合は{" "}
         <AppLink
           href={APP_ROUTES.login}
+          icon="login"
           className="font-bold text-content-inverse underline underline-offset-4 data-[hovered]:text-content-inverse/80"
         >
           ログイン

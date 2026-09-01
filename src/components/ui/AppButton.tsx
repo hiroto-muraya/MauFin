@@ -1,12 +1,19 @@
 "use client";
 
 import { Button, type ButtonProps } from "react-aria-components";
+import {
+  AppIcon,
+  type AppIconName,
+  type AppIconSize,
+} from "@/components/icons";
 import { cn } from "@/lib/cn";
 
 export type AppButtonVariant = "primary" | "secondary" | "headerAction";
 
 type AppButtonProps = ButtonProps & {
   variant?: AppButtonVariant;
+  /** ラベルの前に置くアイコン。装飾なので読み上げには乗らない。 */
+  icon?: AppIconName;
 };
 
 const baseStyles = cn(
@@ -33,9 +40,18 @@ const variantStyles: Record<AppButtonVariant, string> = {
   ),
 };
 
+/** 文字の大きさに合わせたアイコンの寸法。 */
+const variantIconSizes: Record<AppButtonVariant, AppIconSize> = {
+  primary: "md",
+  secondary: "md",
+  headerAction: "sm",
+};
+
 export function AppButton({
   className,
   variant = "primary",
+  icon,
+  children,
   ...props
 }: AppButtonProps) {
   return (
@@ -48,6 +64,15 @@ export function AppButton({
           typeof className === "function" ? className(renderProps) : className,
         )
       }
-    />
+    >
+      {(renderProps) => (
+        <>
+          {icon === undefined ? null : (
+            <AppIcon name={icon} size={variantIconSizes[variant]} />
+          )}
+          {typeof children === "function" ? children(renderProps) : children}
+        </>
+      )}
+    </Button>
   );
 }

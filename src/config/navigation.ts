@@ -33,8 +33,8 @@ export function matchesRoutePrefix(
 }
 
 export const HEADER_NAVIGATION_ITEMS = [
-  { href: APP_ROUTES.search, label: "山を探す" },
-  { href: APP_ROUTES.plans, label: "登山計画" },
+  { href: APP_ROUTES.search, label: "山を探す", icon: "search" },
+  { href: APP_ROUTES.plans, label: "登山計画", icon: "plan" },
 ] as const;
 
 export const HOME_ACTIONS = [
@@ -43,11 +43,13 @@ export const HOME_ACTIONS = [
     title: "登山計画を始める",
     description: "条件から山を探す",
     linkVariant: "primary",
+    icon: "mountain",
   },
   {
     href: APP_ROUTES.newRecord,
     title: "登山記録を作成",
     description: "登った山を記録する",
     linkVariant: "secondary",
+    icon: "record",
   },
 ] as const;

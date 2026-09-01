@@ -53,6 +53,7 @@ export function MountainSearchForm({ values }: MountainSearchFormProps) {
       <AppSelect
         name={SEARCH_FIELD.region}
         label="地域"
+        icon="region"
         options={REGION_OPTIONS}
         defaultSelectedKey={values.region}
       />
@@ -60,6 +61,7 @@ export function MountainSearchForm({ values }: MountainSearchFormProps) {
       <AppSelect
         name={SEARCH_FIELD.difficulty}
         label="難易度"
+        icon="star"
         options={DIFFICULTY_OPTIONS}
         defaultSelectedKey={values.difficulty}
       />
@@ -67,6 +69,7 @@ export function MountainSearchForm({ values }: MountainSearchFormProps) {
       <AppSelect
         name={SEARCH_FIELD.elevation}
         label="標高"
+        icon="height"
         options={ELEVATION_OPTIONS}
         defaultSelectedKey={values.elevation}
       />
@@ -74,6 +77,7 @@ export function MountainSearchForm({ values }: MountainSearchFormProps) {
       <AppRadioGroup
         name={SEARCH_FIELD.dayTrip}
         label="日帰り可否"
+        icon="dayTrip"
         options={DAY_TRIP_OPTIONS}
         defaultValue={values.dayTrip}
       />
@@ -81,7 +85,7 @@ export function MountainSearchForm({ values }: MountainSearchFormProps) {
       {/* 一覧画面で選んだ並び順を、条件を変えて再検索しても維持する。 */}
       <input type="hidden" name={SEARCH_FIELD.sort} value={values.sort} />
 
-      <AppButton type="submit" className="mt-1 w-full">
+      <AppButton type="submit" icon="search" className="mt-1 w-full">
         検索
       </AppButton>
     </Form>
