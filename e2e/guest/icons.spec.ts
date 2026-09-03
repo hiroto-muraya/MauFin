@@ -1,0 +1,33 @@
+import { expect, test } from "@playwright/test";
+import { APP_ROUTES } from "../../src/config/navigation";
+
+/**
+ * 未ログインで見える画面のアイコン。
+ * ログイン画面と新規登録画面はServer Componentで描かれるため、この層で確認する。
+ */
+
+test("ログイン画面のボタンと導線にアイコンが付く", async ({ page }) => {
+  await page.goto(APP_ROUTES.login);
+
+  const main = page.getByRole("main");
+
+  await expect(
+    main.getByRole("button", { name: "ログイン" }).locator("svg"),
+  ).toHaveCount(1);
+  await expect(
+    main.getByRole("link", { name: "新規登録" }).locator("svg"),
+  ).toHaveCount(1);
+});
+
+test("新規登録画面のボタンと導線にアイコンが付く", async ({ page }) => {
+  await page.goto(APP_ROUTES.signUp);
+
+  const main = page.getByRole("main");
+
+  await expect(
+    main.getByRole("button", { name: "ユーザー登録" }).locator("svg"),
+  ).toHaveCount(1);
+  await expect(
+    main.getByRole("link", { name: "ログイン" }).locator("svg"),
+  ).toHaveCount(1);
+});

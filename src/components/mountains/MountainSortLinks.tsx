@@ -27,6 +27,7 @@ export function MountainSortLinks({ criteria }: MountainSortLinksProps) {
               <AppLink
                 href={`${APP_ROUTES.searchResults}?${params.toString()}`}
                 variant={isCurrent ? "chipCurrent" : "chip"}
+                icon={option.icon}
                 aria-current={isCurrent ? "true" : undefined}
               >
                 {option.label}

@@ -46,7 +46,7 @@ export default async function MyPage() {
           </dl>
 
           <form action={signOutAction} className="mt-2">
-            <AppButton type="submit" variant="secondary">
+            <AppButton type="submit" variant="secondary" icon="logout">
               ログアウト
             </AppButton>
           </form>

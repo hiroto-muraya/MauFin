@@ -27,7 +27,11 @@ export async function AppHeader() {
           {user === null ? (
             <ul className="flex items-center gap-4 text-sm font-medium whitespace-nowrap sm:gap-7 sm:text-base">
               <li>
-                <AppLink href={APP_ROUTES.login} variant="headerAction">
+                <AppLink
+                  href={APP_ROUTES.login}
+                  variant="headerAction"
+                  icon="login"
+                >
                   ログイン
                 </AppLink>
               </li>
@@ -36,11 +40,17 @@ export async function AppHeader() {
             <ul className="flex items-center gap-4 text-sm font-medium whitespace-nowrap sm:gap-7 sm:text-base">
               {HEADER_NAVIGATION_ITEMS.map((item) => (
                 <li key={item.href}>
-                  <AppLink href={item.href}>{item.label}</AppLink>
+                  <AppLink href={item.href} icon={item.icon}>
+                    {item.label}
+                  </AppLink>
                 </li>
               ))}
               <li>
-                <AppLink href={APP_ROUTES.myPage} variant="headerAction">
+                <AppLink
+                  href={APP_ROUTES.myPage}
+                  variant="headerAction"
+                  icon="person"
+                >
                   マイページ
                 </AppLink>
               </li>

@@ -72,6 +72,17 @@ describe("MountainSortLinks", () => {
     expect(params.get(SEARCH_FIELD.region)).toBe("長野県");
   });
 
+  it("選択肢ごとに別のアイコンを出す", () => {
+    // 同じアイコンが並ぶと、アイコンが並び順の手掛かりにならない。
+    const { container } = render(<MountainSortLinks criteria={CRITERIA} />);
+    const shapes = Array.from(container.querySelectorAll("svg")).map(
+      (svg) => svg.innerHTML,
+    );
+
+    expect(shapes).toHaveLength(SORT_OPTIONS.length);
+    expect(new Set(shapes).size).toBe(SORT_OPTIONS.length);
+  });
+
   it("スクリーンリーダー向けに並び替えのまとまりだと分かるようにする", () => {
     render(<MountainSortLinks criteria={CRITERIA} />);
 

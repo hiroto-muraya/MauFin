@@ -8,6 +8,7 @@ import {
   type RadioGroupProps,
   Text,
 } from "react-aria-components";
+import { AppIcon, type AppIconName } from "@/components/icons";
 import { cn } from "@/lib/cn";
 
 export type AppRadioOption = {
@@ -20,6 +21,8 @@ type AppRadioGroupProps = Omit<RadioGroupProps, "className" | "children"> & {
   /** input名。送信されるURLパラメータ名と一致させる。 */
   name: string;
   options: readonly AppRadioOption[];
+  /** ラベルの前に置くアイコン。装飾なので読み上げ名は変わらない。 */
+  icon?: AppIconName;
   description?: string;
   className?: string;
 };
@@ -27,13 +30,15 @@ type AppRadioGroupProps = Omit<RadioGroupProps, "className" | "children"> & {
 export function AppRadioGroup({
   label,
   options,
+  icon,
   description,
   className,
   ...props
 }: AppRadioGroupProps) {
   return (
     <RadioGroup {...props} className={cn("flex flex-col gap-1.5", className)}>
-      <Label className="text-sm font-medium text-content-inverse">
+      <Label className="flex items-center gap-1.5 text-sm font-medium text-content-inverse">
+        {icon === undefined ? null : <AppIcon name={icon} size="sm" />}
         {label}
       </Label>
 

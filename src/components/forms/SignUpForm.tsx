@@ -65,7 +65,12 @@ export function SignUpForm() {
         autoComplete="new-password"
       />
 
-      <AppButton type="submit" isDisabled={isPending} className="mt-1 w-full">
+      <AppButton
+        type="submit"
+        icon="userAdd"
+        isDisabled={isPending}
+        className="mt-1 w-full"
+      >
         {isPending ? "登録中…" : "ユーザー登録"}
       </AppButton>
     </Form>

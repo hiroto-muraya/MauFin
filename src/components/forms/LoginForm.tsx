@@ -42,7 +42,12 @@ export function LoginForm() {
         autoComplete="current-password"
       />
 
-      <AppButton type="submit" isDisabled={isPending} className="mt-1 w-full">
+      <AppButton
+        type="submit"
+        icon="login"
+        isDisabled={isPending}
+        className="mt-1 w-full"
+      >
         {isPending ? "ログイン中…" : "ログイン"}
       </AppButton>
     </Form>
