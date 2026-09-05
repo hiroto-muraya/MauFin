@@ -1,5 +1,6 @@
 import { Antonio } from "next/font/google";
 import Image from "next/image";
+import { AppIcon } from "@/components/icons";
 import { AppLink } from "@/components/ui/AppLink";
 import { HOME_ACTIONS } from "@/config/navigation";
 import { cn } from "@/lib/cn";
@@ -65,20 +66,18 @@ export default function Home() {
             href={action.href}
             variant={action.linkVariant}
           >
-            <span className="flex flex-col gap-1">
-              <span className="text-lg leading-tight font-bold">
-                {action.title}
-              </span>
-              <span className="text-sm leading-tight text-content-inverse/90">
-                {action.description}
+            <span className="flex items-center gap-3">
+              <AppIcon name={action.icon} size="xl" />
+              <span className="flex flex-col gap-1">
+                <span className="text-lg leading-tight font-bold">
+                  {action.title}
+                </span>
+                <span className="text-sm leading-tight text-content-inverse/90">
+                  {action.description}
+                </span>
               </span>
             </span>
-            <span
-              className="ml-3 text-2xl leading-none transition-transform group-data-[hovered]:translate-x-1 motion-reduce:transition-none"
-              aria-hidden="true"
-            >
-              →
-            </span>
+            <AppIcon name="arrowRight" size="md" />
           </AppLink>
         ))}
       </nav>
