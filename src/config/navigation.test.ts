@@ -3,7 +3,10 @@ import {
   APP_ROUTES,
   GUEST_ONLY_ROUTE_PREFIXES,
   matchesRoutePrefix,
+  mountainDetailPath,
+  PLAN_MOUNTAIN_PARAM,
   PUBLIC_ROUTE_PREFIXES,
+  planPathForMountain,
 } from "@/config/navigation";
 
 describe("matchesRoutePrefix", () => {
@@ -75,9 +78,35 @@ describe("ルートの公開範囲", () => {
     ).toBe(false);
   });
 
+  it("山詳細画面は認証が必要な扱いになっている", () => {
+    expect(
+      matchesRoutePrefix(mountainDetailPath(1), PUBLIC_ROUTE_PREFIXES),
+    ).toBe(false);
+  });
+
   it("一覧画面のパスは検索画面の配下にある", () => {
     expect(APP_ROUTES.searchResults.startsWith(`${APP_ROUTES.search}/`)).toBe(
       true,
+    );
+  });
+});
+
+describe("mountainDetailPath", () => {
+  it("IDから山詳細画面のパスを組み立てる", () => {
+    expect(mountainDetailPath(8)).toBe("/mountains/8");
+  });
+
+  it("山の一覧ルートの配下に置く", () => {
+    expect(mountainDetailPath(8).startsWith(`${APP_ROUTES.mountains}/`)).toBe(
+      true,
+    );
+  });
+});
+
+describe("planPathForMountain", () => {
+  it("登る山を登山計画画面へ引き継ぐ", () => {
+    expect(planPathForMountain(8)).toBe(
+      `${APP_ROUTES.plans}?${PLAN_MOUNTAIN_PARAM}=8`,
     );
   });
 });
