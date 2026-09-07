@@ -3,7 +3,7 @@ import { MountainCard } from "@/components/mountains/MountainCard";
 import { MountainSortLinks } from "@/components/mountains/MountainSortLinks";
 import { AppAlert } from "@/components/ui/AppAlert";
 import { AppLink } from "@/components/ui/AppLink";
-import { APP_ROUTES } from "@/config/navigation";
+import { APP_ROUTES, mountainDetailPath } from "@/config/navigation";
 import {
   parseSearchCriteria,
   type SearchParamsInput,
@@ -33,9 +33,16 @@ type ResultsBodyProps = {
   result: MountainSearchResult;
   criteria: SearchCriteria;
   backToSearchHref: string;
+  /** 詳細画面へ引き継ぐ検索条件。 */
+  criteriaParams: string;
 };
 
-function ResultsBody({ result, criteria, backToSearchHref }: ResultsBodyProps) {
+function ResultsBody({
+  result,
+  criteria,
+  backToSearchHref,
+  criteriaParams,
+}: ResultsBodyProps) {
   if (!result.ok) {
     return <AppAlert tone="danger">{result.message}</AppAlert>;
   }
@@ -76,7 +83,14 @@ function ResultsBody({ result, criteria, backToSearchHref }: ResultsBodyProps) {
       <ul className="flex flex-col gap-3">
         {result.mountains.map((mountain) => (
           <li key={mountain.id}>
-            <MountainCard mountain={mountain} />
+            {/*
+              詳細画面には検索条件をそのまま渡す。
+              詳細画面から「検索結果に戻る」で同じ一覧へ帰すために要る。
+            */}
+            <MountainCard
+              mountain={mountain}
+              href={`${mountainDetailPath(mountain.id)}?${criteriaParams}`}
+            />
           </li>
         ))}
       </ul>
@@ -98,7 +112,8 @@ export default async function SearchResultsPage({
 }: SearchResultsPageProps) {
   const criteria = parseSearchCriteria(await searchParams);
   const result = await searchMountains(criteria);
-  const backToSearchHref = `${APP_ROUTES.search}?${toSearchParams(criteria).toString()}`;
+  const criteriaParams = toSearchParams(criteria).toString();
+  const backToSearchHref = `${APP_ROUTES.search}?${criteriaParams}`;
 
   return (
     <main className="min-h-dvh w-full bg-brand px-4 pt-24 pb-12 text-content-inverse">
@@ -124,6 +139,7 @@ export default async function SearchResultsPage({
           result={result}
           criteria={criteria}
           backToSearchHref={backToSearchHref}
+          criteriaParams={criteriaParams}
         />
       </div>
     </main>

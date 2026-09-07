@@ -19,3 +19,13 @@ export const MOUNTAIN_DETAIL_MESSAGES = {
   notFound: "指定された山は見つかりませんでした。",
   unavailable: MOUNTAIN_SEARCH_ERROR_MESSAGE,
 } as const satisfies Record<MountainDetailFailure, string>;
+
+/** 詳細画面で、DBに値が入っていない項目に出す文言。 */
+export const MOUNTAIN_UNREGISTERED_TEXT = "未登録";
+
+/**
+ * 写真を出せないときの文言。
+ * 未登録のときと、登録されたURLを読み込めなかったときの両方で使うため、
+ * 「未登録」とは言い切らない。
+ */
+export const MOUNTAIN_NO_PHOTO_TEXT = "写真はまだありません";
