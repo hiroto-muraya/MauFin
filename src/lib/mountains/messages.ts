@@ -1,3 +1,5 @@
+import type { MountainDetailFailure } from "@/lib/mountains/types";
+
 /** 検索処理が失敗したときに画面へ出す文言。Supabaseの生のエラーは内部情報を含むため出さない。 */
 export const MOUNTAIN_SEARCH_ERROR_MESSAGE =
   "山の取得に失敗しました。時間をおいてお試しください。";
@@ -7,3 +9,13 @@ export const MOUNTAIN_EMPTY_HEADING = "条件に合う山が見つかりませ�
 
 export const MOUNTAIN_EMPTY_DESCRIPTION =
   "地域や難易度の指定を減らすと見つかることがあります。";
+
+/**
+ * 山1件の取得が失敗した理由ごとの文言。
+ * 検索と同じく、Supabaseの生のエラーは画面にもAPIの応答にも出さない。
+ */
+export const MOUNTAIN_DETAIL_MESSAGES = {
+  invalidId: "山のURLが正しくありません。",
+  notFound: "指定された山は見つかりませんでした。",
+  unavailable: MOUNTAIN_SEARCH_ERROR_MESSAGE,
+} as const satisfies Record<MountainDetailFailure, string>;
