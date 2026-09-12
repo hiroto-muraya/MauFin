@@ -1,32 +1,32 @@
-import { createSupabaseServerClient } from '@/lib/supabase/server'
-import { NextResponse } from 'next/server'
+import { NextResponse } from "next/server";
+import { findMountain } from "@/lib/mountains/detail";
+import { MOUNTAIN_DETAIL_MESSAGES } from "@/lib/mountains/messages";
+import type { MountainDetailFailure } from "@/lib/mountains/types";
 
+/** 失敗の理由に対応するHTTPステータス。 */
+const FAILURE_STATUS: Record<MountainDetailFailure, number> = {
+  invalidId: 400,
+  notFound: 404,
+  unavailable: 500,
+};
+
+/**
+ * 山詳細API。
+ * 取得処理は詳細画面（Server Component）と共有するため `findMountain` に集約している。
+ */
 export async function GET(
-  request: Request,
-  { params }: { params: Promise<{ mountainId: string }> }
+  _request: Request,
+  { params }: { params: Promise<{ mountainId: string }> },
 ) {
-  const { mountainId } = await params
-  const id = Number(mountainId)
+  const { mountainId } = await params;
+  const result = await findMountain(mountainId);
 
-  if (!Number.isInteger(id)) {
-    return NextResponse.json({ error: '不正な山IDです' }, { status: 400 })
+  if (!result.ok) {
+    return NextResponse.json(
+      { error: MOUNTAIN_DETAIL_MESSAGES[result.reason] },
+      { status: FAILURE_STATUS[result.reason] },
+    );
   }
 
-  const supabase = await createSupabaseServerClient()
-
-  const { data, error } = await supabase
-    .from('mountains')
-    .select('*')
-    .eq('id', id)
-    .maybeSingle()
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
-  }
-
-  if (!data) {
-    return NextResponse.json({ error: '山が見つかりません' }, { status: 404 })
-  }
-
-  return NextResponse.json(data)
+  return NextResponse.json(result.mountain);
 }

@@ -99,6 +99,12 @@ export const ICON_SHAPES = {
     { shape: "path", d: "M38 21L24 30V12L38 21Z", fill: "sub" },
   ],
 
+  /** 左向きの矢印。前の画面へ戻る導線。arrowRightと左右が逆になる。 */
+  arrowLeft: [
+    { shape: "line", x1: 15, y1: 21, x2: 37, y2: 21, stroke: true },
+    { shape: "path", d: "M4 21L18 30V12L4 21Z", fill: "sub" },
+  ],
+
   /** 下向きの三角。プルダウンが開くことを示す。 */
   caretDown: [
     { shape: "path", d: "M21 30L34 14H8L21 30Z", fill: "sub", stroke: true },
@@ -198,6 +204,7 @@ export const APP_ICON_NAMES = Object.keys(ICON_SHAPES) as AppIconName[];
  */
 export const ICON_MOTIONS: Partial<Record<AppIconName, IconMotion>> = {
   arrowRight: "forward",
+  arrowLeft: "back",
   login: "forward",
   logout: "forward",
   caretDown: "down",

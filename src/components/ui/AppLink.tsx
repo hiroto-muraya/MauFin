@@ -16,7 +16,8 @@ export type AppLinkVariant =
   | "secondary"
   | "chip"
   | "chipCurrent"
-  | "action";
+  | "action"
+  | "card";
 
 type AppLinkProps = LinkProps & {
   variant?: AppLinkVariant;
@@ -62,6 +63,11 @@ const variantStyles: Record<AppLinkVariant, string> = {
     "border-ui border-action-primary bg-action-primary",
     "data-[hovered]:bg-action-primary-hover data-[pressed]:bg-action-primary-hover",
   ),
+  // 一覧の1件。カード全体が詳細画面への導線になる。
+  card: cn(
+    "block border-ui border-content-inverse/20 bg-surface-inverse/65 p-4",
+    "data-[hovered]:bg-surface-inverse/85 data-[pressed]:bg-surface-inverse/90",
+  ),
   // AppButton の primary と同じ見た目で、遷移を伴う主要導線に使う。
   action: cn(
     "inline-flex min-h-12 items-center justify-center gap-2 px-4 py-3 font-bold text-content-inverse",
@@ -79,6 +85,7 @@ const variantIconSizes: Record<AppLinkVariant, AppIconSize> = {
   chip: "sm",
   chipCurrent: "sm",
   action: "md",
+  card: "md",
 };
 
 export function AppLink({

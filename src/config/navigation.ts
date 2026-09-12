@@ -5,6 +5,7 @@ export const APP_ROUTES = {
   authConfirm: "/auth/confirm",
   search: "/search",
   searchResults: "/search/results",
+  mountains: "/mountains",
   plans: "/plans",
   newRecord: "/records/new",
   myPage: "/mypage",
@@ -30,6 +31,23 @@ export function matchesRoutePrefix(
   return prefixes.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
+}
+
+/** 登山計画画面へ「登る山」を引き継ぐURLパラメータ名。 */
+export const PLAN_MOUNTAIN_PARAM = "mountain";
+
+/** 山詳細画面のパス。IDが動的に決まるため、定数ではなく関数で組み立てる。 */
+export function mountainDetailPath(mountainId: number): string {
+  return `${APP_ROUTES.mountains}/${mountainId}`;
+}
+
+/**
+ * 登山計画画面へ登る山を引き継ぐパス。
+ * 登山計画画面は未実装だが、仕様書7-1の「山詳細画面から自動的に引き継ぐ」に備えて
+ * 詳細画面側の導線だけ先に用意しておく。
+ */
+export function planPathForMountain(mountainId: number): string {
+  return `${APP_ROUTES.plans}?${PLAN_MOUNTAIN_PARAM}=${mountainId}`;
 }
 
 export const HEADER_NAVIGATION_ITEMS = [

@@ -42,3 +42,25 @@ export function describeCriteria(criteria: SearchCriteria): string[] {
 
   return labels.length === 0 ? ["条件指定なし"] : labels;
 }
+
+/**
+ * DBの値をそのままリンクや画像のURLとして使ってよいか判定する。
+ *
+ * map_link と image_url は自由入力の列で、`javascript:` などのスキームが入りうる。
+ * 詳細画面はそれをhrefやsrcへ流し込むため、http(s)以外はここで落とす。
+ */
+export function toSafeHttpUrl(value: string | null): string | null {
+  if (value === null) {
+    return null;
+  }
+
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:"
+      ? url.toString()
+      : null;
+  } catch {
+    // 相対パスや壊れた文字列。外部リンクとしては扱えない。
+    return null;
+  }
+}

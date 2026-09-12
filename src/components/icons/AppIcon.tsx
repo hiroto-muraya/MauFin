@@ -38,6 +38,7 @@ const faceStyles: Record<IconLayer, string> = {
 const motionStyles: Record<IconMotion, string> = {
   lift: "icon-motion-lift",
   forward: "icon-motion-forward",
+  back: "icon-motion-back",
   down: "icon-motion-down",
   spin: "icon-motion-spin",
 };

@@ -44,3 +44,16 @@ export type SearchCriteria = {
 export type MountainSearchResult =
   | { ok: true; mountains: Mountain[] }
   | { ok: false; message: string };
+
+/**
+ * 山1件の取得が失敗した理由。
+ *
+ * 「見つからない」は取得処理の失敗ではないが、画面もAPIも成功として扱えないため、
+ * 通信の失敗と同じ枠で扱いつつ、応答の分け方だけを呼び出し側に委ねる。
+ */
+export type MountainDetailFailure = "invalidId" | "notFound" | "unavailable";
+
+/** 山1件の取得結果。検索と同じく、例外ではなく戻り値でエラーを表現する。 */
+export type MountainDetailResult =
+  | { ok: true; mountain: Mountain }
+  | { ok: false; reason: MountainDetailFailure };

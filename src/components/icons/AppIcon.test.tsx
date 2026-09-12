@@ -72,6 +72,9 @@ describe("AppIcon", () => {
     expect(renderIcon(<AppIcon name="arrowRight" />)).toHaveClass(
       "icon-motion-forward",
     );
+    expect(renderIcon(<AppIcon name="arrowLeft" />)).toHaveClass(
+      "icon-motion-back",
+    );
   });
 
   it("main色とsub色を別々に塗り分ける", () => {
