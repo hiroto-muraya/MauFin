@@ -41,10 +41,11 @@ export type IconShape =
  *
  * - `lift`    2色の重なりが濃くなり、少しだけ手前に出る（既定）
  * - `forward` `lift` に加えて、矢じりが進む向きへ伸びる
+ * - `back`    `lift` に加えて、矢じりが戻る向きへ伸びる
  * - `down`    `lift` に加えて、三角が下がる
  * - `spin`    `lift` に加えて、全体がわずかに回る
  */
-export type IconMotion = "lift" | "forward" | "down" | "spin";
+export type IconMotion = "lift" | "forward" | "back" | "down" | "spin";
 
 /**
  * 形の同一性を表す文字列。React の key に使う。

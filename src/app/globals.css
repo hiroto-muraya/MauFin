@@ -126,6 +126,17 @@
   translate: 2px 0;
 }
 
+/* 戻る向きを持つアイコン。forwardと左右が逆になる。 */
+:is([data-hovered], [data-pressed], [data-focus-visible])
+  .icon-motion-back
+  .icon-face-sub {
+  translate: calc(var(--theme-icon-motion-shift) * -1) 0;
+}
+
+:is([data-hovered], [data-pressed], [data-focus-visible]) .icon-motion-back {
+  translate: -2px 0;
+}
+
 /* 下に開くことを示すアイコン。 */
 :is([data-hovered], [data-pressed], [data-focus-visible])
   .icon-motion-down

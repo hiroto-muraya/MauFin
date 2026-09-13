@@ -5,6 +5,7 @@ import {
   formatDayTrip,
   formatElevation,
   formatStandardTime,
+  toSafeHttpUrl,
 } from "@/lib/mountains/format";
 import type { SearchCriteria } from "@/lib/mountains/types";
 
@@ -90,5 +91,31 @@ describe("describeCriteria", () => {
     expect(describeCriteria({ ...EMPTY_CRITERIA, dayTrip: false })).toEqual([
       "日帰り不可",
     ]);
+  });
+});
+
+describe("toSafeHttpUrl", () => {
+  it.each(["https://maps.example.com/takao", "http://example.com/a.jpg"])(
+    "%s はそのまま使える",
+    (value) => {
+      expect(toSafeHttpUrl(value)).toBe(value);
+    },
+  );
+
+  it("未登録なら使えるURLは無い", () => {
+    expect(toSafeHttpUrl(null)).toBeNull();
+  });
+
+  // map_link と image_url は自由入力の列。href や src へ直接流し込むため、
+  // 表示できないスキームだけでなく、実行されうるスキームもここで落とす。
+  it.each([
+    "javascript:alert(1)",
+    "data:image/png;base64,AAAA",
+    "/images/takao.jpg",
+    "ftp://example.com/a.jpg",
+    "",
+    "  ",
+  ])("%s は外部のURLとして扱わない", (value) => {
+    expect(toSafeHttpUrl(value)).toBeNull();
   });
 });
