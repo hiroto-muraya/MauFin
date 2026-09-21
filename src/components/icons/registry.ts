@@ -180,6 +180,14 @@ export const ICON_SHAPES = {
     },
   ],
 
+  /** 文字盤と針。予定時刻。右上の扇形をsub色にして2色にしている。 */
+  clock: [
+    { shape: "circle", cx: 21, cy: 21, r: 17, fill: "main", stroke: true },
+    { shape: "path", d: "M21 21V4A17 17 0 0 1 38 21Z", fill: "sub" },
+    { shape: "line", x1: 21, y1: 21, x2: 21, y2: 11, stroke: true },
+    { shape: "line", x1: 21, y1: 21, x2: 29, y2: 25, stroke: true },
+  ],
+
   /** 稜線の向こうの陽。日帰り可否。 */
   dayTrip: [
     { shape: "circle", cx: 27, cy: 16, r: 6, fill: "sub", stroke: true },
