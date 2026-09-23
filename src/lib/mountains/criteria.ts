@@ -31,7 +31,8 @@ export function toSearchParamsInput(
   return Object.fromEntries(params);
 }
 
-function readParam(input: SearchParamsInput, key: string): string {
+/** URLパラメータを1つ読み出す。検索条件以外の画面（登山計画画面など）からも使う。 */
+export function readSearchParam(input: SearchParamsInput, key: string): string {
   const value = input[key];
   if (typeof value === "string") {
     return value;
@@ -45,11 +46,11 @@ function readParam(input: SearchParamsInput, key: string): string {
  * 既知の値でないものはすべて「未指定」に落とし、項目ごとに挙動が割れないようにする。
  */
 export function parseSearchCriteria(input: SearchParamsInput): SearchCriteria {
-  const region = readParam(input, SEARCH_FIELD.region);
-  const difficulty = readParam(input, SEARCH_FIELD.difficulty);
-  const elevation = readParam(input, SEARCH_FIELD.elevation);
-  const dayTrip = readParam(input, SEARCH_FIELD.dayTrip);
-  const sort = readParam(input, SEARCH_FIELD.sort);
+  const region = readSearchParam(input, SEARCH_FIELD.region);
+  const difficulty = readSearchParam(input, SEARCH_FIELD.difficulty);
+  const elevation = readSearchParam(input, SEARCH_FIELD.elevation);
+  const dayTrip = readSearchParam(input, SEARCH_FIELD.dayTrip);
+  const sort = readSearchParam(input, SEARCH_FIELD.sort);
 
   return {
     region: isPrefecture(region) ? region : null,
@@ -113,7 +114,8 @@ export type SearchFormValues = {
  */
 export function toFormValues(input: SearchParamsInput): SearchFormValues {
   const criteria = parseSearchCriteria(input);
-  const hasDayTripParam = readParam(input, SEARCH_FIELD.dayTrip).length > 0;
+  const hasDayTripParam =
+    readSearchParam(input, SEARCH_FIELD.dayTrip).length > 0;
 
   return {
     region: criteria.region ?? UNSPECIFIED_VALUE,

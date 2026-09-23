@@ -43,11 +43,20 @@ export function mountainDetailPath(mountainId: number): string {
 
 /**
  * 登山計画画面へ登る山を引き継ぐパス。
- * 登山計画画面は未実装だが、仕様書7-1の「山詳細画面から自動的に引き継ぐ」に備えて
- * 詳細画面側の導線だけ先に用意しておく。
+ * 仕様書7-1の「山詳細画面から自動的に引き継ぐ」を、画面のパスではなくURLパラメータで行う。
  */
 export function planPathForMountain(mountainId: number): string {
   return `${APP_ROUTES.plans}?${PLAN_MOUNTAIN_PARAM}=${mountainId}`;
+}
+
+/** APIのパス。画面のパスと混ざらないよう別に持つ。 */
+export const API_ROUTES = {
+  mountains: "/api/mountains",
+} as const;
+
+/** 登山計画登録APIのパス。山詳細と同じく、IDが動的に決まるため関数で組み立てる。 */
+export function climbPlansApiPath(mountainId: number): string {
+  return `${API_ROUTES.mountains}/${mountainId}/plans`;
 }
 
 export const HEADER_NAVIGATION_ITEMS = [
