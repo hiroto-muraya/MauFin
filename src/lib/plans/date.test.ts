@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toPlanDateValue } from "@/lib/plans/date";
+import { formatPlanDate, toPlanDateValue } from "@/lib/plans/date";
 
 describe("toPlanDateValue", () => {
   it("YYYY-MM-DD で返す", () => {
@@ -34,5 +34,15 @@ describe("toPlanDateValue", () => {
     expect(
       toPlanDateValue(new Date("2026-09-15T02:00:00Z"), "America/New_York"),
     ).toBe("2026-09-14");
+  });
+});
+
+describe("formatPlanDate", () => {
+  it("年月日で表し、先頭の0は付けない", () => {
+    expect(formatPlanDate("2026-09-05")).toBe("2026年9月5日");
+  });
+
+  it("日付の形でなければそのまま返す", () => {
+    expect(formatPlanDate("未定")).toBe("未定");
   });
 });

@@ -1,31 +1,19 @@
 "use client";
 
-import { useActionState, useCallback, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useCallback, useEffect } from "react";
 import { Form } from "react-aria-components";
+import { ClimbPlanFields } from "@/components/plans/ClimbPlanFields";
 import { AppAlert } from "@/components/ui/AppAlert";
 import { AppButton } from "@/components/ui/AppButton";
-import { AppRadioGroup } from "@/components/ui/AppRadioGroup";
-import { AppSelect, type AppSelectOption } from "@/components/ui/AppSelect";
-import { AppTextField } from "@/components/ui/AppTextField";
-import {
-  ACCOMMODATION_OPTIONS,
-  ACCOMMODATION_STAY_VALUE,
-  PLAN_TIMES,
-  TIME_UNSPECIFIED_VALUE,
-} from "@/config/plans";
+import { AppLink } from "@/components/ui/AppLink";
+import { planDocumentPath } from "@/config/navigation";
 import { submitClimbPlan } from "@/lib/plans/formAction";
 import {
   type ClimbPlanFormState,
   createInitialClimbPlanFormState,
-  PLAN_FIELD,
 } from "@/lib/plans/formState";
 import { CLIMB_PLAN_MESSAGES } from "@/lib/plans/messages";
-
-/** 時刻の選択肢。任意項目なので、選ばない状態を先頭に置く。 */
-const TIME_OPTIONS: AppSelectOption[] = [
-  { value: TIME_UNSPECIFIED_VALUE, label: "指定なし" },
-  ...PLAN_TIMES.map((time) => ({ value: time, label: time })),
-];
 
 type ClimbPlanFormProps = {
   /** 登る山。詳細画面からURLで引き継いだもの。 */
@@ -43,7 +31,8 @@ type ClimbPlanFormProps = {
  * 登録は `/api/mountains/[mountainId]/plans` が行う。同じ検証をここでも行うのは、
  * APIの応答がフォーム全体のエラーにしかならず、どの項目を直せばよいか示せないため。
  *
- * 仕様書7-2の「登山計画書を生成」は、遷移先の登山計画書画面が未実装のため置いていない。
+ * 仕様書7-2の「登山計画書を生成」は、登録できた計画にだけ出す。計画書は登録済みの
+ * 計画に紐づけて作るため、登録前の入力内容からは作れない。
  */
 export function ClimbPlanForm({ mountainId, today }: ClimbPlanFormProps) {
   const action = useCallback(
@@ -57,11 +46,16 @@ export function ClimbPlanForm({ mountainId, today }: ClimbPlanFormProps) {
     createInitialClimbPlanFormState(today),
   );
 
-  // 宿泊場所は宿泊するときだけ入力させるため、選択をReact側で持つ。
-  const [accommodation, setAccommodation] = useState(
-    state.values.accommodation,
-  );
-  const staysOvernight = accommodation === ACCOMMODATION_STAY_VALUE;
+  const router = useRouter();
+  const createdPlanId = state.createdPlan?.id ?? null;
+
+  // 登録はAPI経由でServer Componentを通らないため、同じ画面の計画一覧を読み直させる。
+  // 入力中の値はクライアント側の状態なので、読み直しても失われない。
+  useEffect(() => {
+    if (createdPlanId !== null) {
+      router.refresh();
+    }
+  }, [createdPlanId, router]);
 
   return (
     <Form
@@ -74,78 +68,21 @@ export function ClimbPlanForm({ mountainId, today }: ClimbPlanFormProps) {
       ) : null}
 
       {state.createdPlan === null ? null : (
-        <AppAlert tone="success">{CLIMB_PLAN_MESSAGES.created}</AppAlert>
+        <div className="flex flex-col gap-3">
+          <AppAlert tone="success">{CLIMB_PLAN_MESSAGES.created}</AppAlert>
+          <AppLink
+            href={planDocumentPath(state.createdPlan.id)}
+            variant="action"
+            icon="record"
+            className="self-start"
+          >
+            登山計画書を作成
+          </AppLink>
+        </div>
       )}
 
-      <AppTextField
-        name={PLAN_FIELD.plannedDate}
-        label="登山日時"
-        type="date"
-        isRequired
-        defaultValue={state.values.plannedDate}
-        // 過去日を選べないようにする（仕様書7-1）。送信時にも同じ規則で確かめる。
-        min={today}
-      />
-
-      <AppTextField
-        name={PLAN_FIELD.routeText}
-        label="登山ルート"
-        defaultValue={state.values.routeText}
-        placeholder="未定"
-        description="未入力の場合は「未定」として登録します"
-      />
-
-      <AppRadioGroup
-        name={PLAN_FIELD.accommodationFlag}
-        label="宿泊"
-        icon="dayTrip"
-        options={ACCOMMODATION_OPTIONS}
-        value={accommodation}
-        onChange={setAccommodation}
-      />
-
-      {staysOvernight ? (
-        <AppTextField
-          name={PLAN_FIELD.accommodationPlace}
-          label="宿泊場所"
-          isRequired
-          defaultValue={state.values.accommodationPlace}
-          placeholder="山小屋・テント場・宿の名前"
-        />
-      ) : null}
-
-      <AppTextField
-        name={PLAN_FIELD.members}
-        label="メンバー"
-        defaultValue={state.values.members}
-        placeholder="山田太郎、佐藤花子"
-        description="同行者を入力します。単独の場合は空のままで構いません"
-      />
-
-      <AppSelect
-        name={PLAN_FIELD.summitTime}
-        label="登頂予定時刻"
-        icon="clock"
-        options={TIME_OPTIONS}
-        defaultSelectedKey={state.values.summitTime}
-      />
-
-      <AppSelect
-        name={PLAN_FIELD.descentTime}
-        label="下山予定時刻"
-        icon="clock"
-        options={TIME_OPTIONS}
-        defaultSelectedKey={state.values.descentTime}
-      />
-
-      <AppTextField
-        name={PLAN_FIELD.gearText}
-        label="持ち物（ギア等）"
-        multiline
-        rows={4}
-        defaultValue={state.values.gearText}
-        placeholder="レインウェア、ヘッドランプ、行動食…"
-      />
+      {/* 過去日を選べないようにする（仕様書7-1）。送信時にも同じ規則で確かめる。 */}
+      <ClimbPlanFields values={state.values} minPlannedDate={today} />
 
       <AppButton
         type="submit"

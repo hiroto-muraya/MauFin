@@ -12,13 +12,13 @@ import { PLAN_FIELD } from "@/lib/plans/formState";
 import type { ClimbPlanRequest } from "@/lib/plans/types";
 import { validateClimbPlanForm } from "@/lib/plans/validation";
 
-function readField(formData: FormData, name: string): string {
+export function readField(formData: FormData, name: string): string {
   const value = formData.get(name);
   return typeof value === "string" ? value : "";
 }
 
 /** 空文字をnullへ寄せる。APIは未入力をnullで受け取る。 */
-function toNullable(value: string): string | null {
+export function toNullable(value: string): string | null {
   const trimmed = value.trim();
   return trimmed.length === 0 ? null : trimmed;
 }

@@ -1,4 +1,5 @@
 import { AppIcon } from "@/components/icons";
+import { MountainNameTransition } from "@/components/transitions/MountainNameTransition";
 import { AppLink } from "@/components/ui/AppLink";
 import { difficultyStars } from "@/config/mountains";
 import {
@@ -37,7 +38,9 @@ export function MountainCard({ mountain, href }: MountainCardProps) {
         </div>
 
         <h3 className="flex items-center gap-2 text-xl leading-tight font-bold text-content-inverse">
-          {mountain.name}
+          <MountainNameTransition mountainId={mountain.id}>
+            {mountain.name}
+          </MountainNameTransition>
           <AppIcon name="arrowRight" size="sm" />
         </h3>
 
