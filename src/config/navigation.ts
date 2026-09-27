@@ -49,14 +49,28 @@ export function planPathForMountain(mountainId: number): string {
   return `${APP_ROUTES.plans}?${PLAN_MOUNTAIN_PARAM}=${mountainId}`;
 }
 
+/**
+ * 登山計画書画面のパス。
+ * 計画書は登録済みの計画1件に1つだけ作るため、計画IDの下に置く。
+ */
+export function planDocumentPath(planId: number): string {
+  return `${APP_ROUTES.plans}/${planId}/document`;
+}
+
 /** APIのパス。画面のパスと混ざらないよう別に持つ。 */
 export const API_ROUTES = {
   mountains: "/api/mountains",
+  plans: "/api/plans",
 } as const;
 
 /** 登山計画登録APIのパス。山詳細と同じく、IDが動的に決まるため関数で組み立てる。 */
 export function climbPlansApiPath(mountainId: number): string {
   return `${API_ROUTES.mountains}/${mountainId}/plans`;
+}
+
+/** 登山計画書APIのパス。作成（POST）と更新（PUT）で同じパスを使う。 */
+export function climbPlanDocumentApiPath(planId: number): string {
+  return `${API_ROUTES.plans}/${planId}/document`;
 }
 
 export const HEADER_NAVIGATION_ITEMS = [

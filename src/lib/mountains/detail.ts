@@ -1,19 +1,10 @@
+import { parseSerialId } from "@/lib/id";
 import type { Mountain, MountainDetailResult } from "@/lib/mountains/types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-/**
- * URLの山IDを数値へ正規化する。
- *
- * `Number` は "0x10" や " 1 " や "1e3" も受け付けてしまい、URLと問い合わせる行が
- * 一致しなくなる。IDはbigintの連番なので、10進の整数表記だけを通す。
- */
+/** URLの山IDを数値へ正規化する。 */
 export function parseMountainId(value: string): number | null {
-  if (!/^\d+$/.test(value)) {
-    return null;
-  }
-
-  const id = Number(value);
-  return Number.isSafeInteger(id) ? id : null;
+  return parseSerialId(value);
 }
 
 /**

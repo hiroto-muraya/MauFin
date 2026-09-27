@@ -5,6 +5,20 @@ import { PLAN_FIELD } from "@/lib/plans/formState";
 import { CLIMB_PLAN_FIELD_MESSAGES } from "@/lib/plans/messages";
 
 /**
+ * 登山日時が入力されていて、日付の形をしているかだけを確かめる。
+ * 過去日かどうかは見ない。登録済みの計画から作る計画書では、日付が過ぎていることもあるため。
+ */
+export function validatePlannedDateFormat(plannedDate: string): string | null {
+  if (plannedDate.length === 0) {
+    return CLIMB_PLAN_FIELD_MESSAGES.plannedDateRequired;
+  }
+  if (!PLAN_DATE_PATTERN.test(plannedDate)) {
+    return CLIMB_PLAN_FIELD_MESSAGES.plannedDateInvalid;
+  }
+  return null;
+}
+
+/**
  * 登山日時を検証する。
  *
  * 日付は `YYYY-MM-DD` に揃っているため、Dateへ戻さず文字列のまま比較する。
@@ -14,11 +28,9 @@ export function validatePlannedDate(
   plannedDate: string,
   today: string,
 ): string | null {
-  if (plannedDate.length === 0) {
-    return CLIMB_PLAN_FIELD_MESSAGES.plannedDateRequired;
-  }
-  if (!PLAN_DATE_PATTERN.test(plannedDate)) {
-    return CLIMB_PLAN_FIELD_MESSAGES.plannedDateInvalid;
+  const formatError = validatePlannedDateFormat(plannedDate);
+  if (formatError !== null) {
+    return formatError;
   }
   if (plannedDate < today) {
     return CLIMB_PLAN_FIELD_MESSAGES.plannedDatePast;

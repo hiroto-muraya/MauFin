@@ -74,3 +74,10 @@ export const DEFAULT_ACCOMMODATION_VALUE = "false";
  * どこで判定しても同じ日付になるようにする。
  */
 export const PLAN_TIME_ZONE = "Asia/Tokyo";
+
+/**
+ * 登山ルートが未入力のときに記録する文言。
+ * 登山計画登録APIは未入力を自動でこの文言にするが、登山計画書APIはしないため、
+ * 計画書を送るときは画面側で補う。
+ */
+export const ROUTE_UNDECIDED_TEXT = "未定";

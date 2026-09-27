@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { cache } from "react";
 import { ClimbPlanForm } from "@/components/plans/ClimbPlanForm";
+import { ClimbPlanList } from "@/components/plans/ClimbPlanList";
 import { ClimbPlanMountainSummary } from "@/components/plans/ClimbPlanMountainSummary";
 import { AppAlert } from "@/components/ui/AppAlert";
 import { AppLink } from "@/components/ui/AppLink";
@@ -14,7 +15,9 @@ import { findMountain } from "@/lib/mountains/detail";
 import { MOUNTAIN_DETAIL_MESSAGES } from "@/lib/mountains/messages";
 import type { MountainDetailResult } from "@/lib/mountains/types";
 import { todayPlanDate } from "@/lib/plans/date";
+import { findOwnClimbPlans } from "@/lib/plans/list";
 import { CLIMB_PLAN_MESSAGES } from "@/lib/plans/messages";
+import type { ClimbPlanListResult } from "@/lib/plans/types";
 
 type ClimbPlanPageProps = {
   /** 登る山は山詳細画面からURLパラメータで引き継ぐ（仕様書7-1）。 */
@@ -49,18 +52,27 @@ export async function generateMetadata({
 }
 
 /** 登る山が決まっていてもいなくても変わらない外枠。 */
-function ClimbPlanPageLayout({ children }: { children: ReactNode }) {
+function ClimbPlanPageLayout({
+  planList,
+  children,
+}: {
+  planList: ClimbPlanListResult;
+  children: ReactNode;
+}) {
   return (
     <main className="min-h-dvh w-full bg-brand px-4 pt-24 pb-12 text-content-inverse">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
         <header className="flex flex-col gap-1">
           <h1 className="text-2xl font-bold">登山計画</h1>
           <p className="text-sm text-content-inverse/80">
-            登録した計画はマイページの登山計画一覧から確認できます。
+            登録した計画は、このページ下部の一覧から確認できます。
           </p>
         </header>
 
         {children}
+
+        {/* 山を選んでいなくても、登録済みの計画から計画書へ進めるよう常に出す。 */}
+        <ClimbPlanList result={planList} />
       </div>
     </main>
   );
@@ -92,13 +104,16 @@ function SearchLink() {
 export default async function ClimbPlanPage({
   searchParams,
 }: ClimbPlanPageProps) {
-  const result = await resolveMountain(searchParams);
+  const [result, planList] = await Promise.all([
+    resolveMountain(searchParams),
+    findOwnClimbPlans(),
+  ]);
 
   // ヘッダーの「登山計画」からも直接来られる。この場合は失敗ではなく、
   // 山をまだ選んでいないだけなので、エラーとしては扱わない。
   if (result === null) {
     return (
-      <ClimbPlanPageLayout>
+      <ClimbPlanPageLayout planList={planList}>
         <section className="flex flex-col gap-4 border-ui border-content-inverse/20 bg-surface-inverse/65 p-6">
           <p className="text-sm leading-relaxed text-content-inverse/85">
             {CLIMB_PLAN_MESSAGES.mountainRequired}
@@ -111,7 +126,7 @@ export default async function ClimbPlanPage({
 
   if (!result.ok) {
     return (
-      <ClimbPlanPageLayout>
+      <ClimbPlanPageLayout planList={planList}>
         <div className="flex flex-col gap-4">
           <AppAlert tone="danger">
             {MOUNTAIN_DETAIL_MESSAGES[result.reason]}
@@ -123,7 +138,7 @@ export default async function ClimbPlanPage({
   }
 
   return (
-    <ClimbPlanPageLayout>
+    <ClimbPlanPageLayout planList={planList}>
       <ClimbPlanMountainSummary mountain={result.mountain} />
 
       <section
