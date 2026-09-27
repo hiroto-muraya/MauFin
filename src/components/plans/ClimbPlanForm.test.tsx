@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { planDocumentPath } from "@/config/navigation";
 import { PLAN_FIELD } from "@/lib/plans/formState";
 import { CLIMB_PLAN_MESSAGES } from "@/lib/plans/messages";
 import type { ClimbPlan } from "@/lib/plans/types";
@@ -9,6 +10,10 @@ const { createClimbPlan } = vi.hoisted(() => ({ createClimbPlan: vi.fn() }));
 
 // APIとの通信だけを差し替える。入力の検証と本文の組み立ては実物を通す。
 vi.mock("@/lib/plans/client", () => ({ createClimbPlan }));
+
+const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }));
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 
 const { ClimbPlanForm } = await import("@/components/plans/ClimbPlanForm");
 
@@ -173,10 +178,34 @@ describe("ClimbPlanForm", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
-  // 仕様書7-2の「登山計画書を生成」は、遷移先の画面が未実装のため置いていない。
-  it("登山計画書の導線はまだ出さない", () => {
+  // 計画書は登録済みの計画に紐づけて作るため、登録前の入力内容からは作れない。
+  it("登録前は登山計画書の導線を出さない", () => {
     renderForm();
 
-    expect(screen.queryByText(/登山計画書/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "登山計画書を作成" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("登録できたら、同じ画面の計画一覧を読み直させる", async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    expect(refresh).not.toHaveBeenCalled();
+    await user.click(submitButton());
+
+    await waitFor(() => {
+      expect(refresh).toHaveBeenCalledOnce();
+    });
+  });
+
+  it("登録できたら、その計画の登山計画書画面への導線を出す（仕様書7-2）", async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    await user.click(submitButton());
+
+    const link = await screen.findByRole("link", { name: "登山計画書を作成" });
+    expect(link).toHaveAttribute("href", planDocumentPath(CREATED_PLAN.id));
   });
 });
