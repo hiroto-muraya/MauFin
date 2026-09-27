@@ -36,6 +36,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  experimental: {
+    // ページ遷移をブラウザの View Transitions API でアニメーションさせる。
+    // 対応していないブラウザでは、アニメーションせずに通常どおり切り替わる。
+    viewTransition: true,
+  },
   async headers() {
     return [
       {

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { MountainPhoto } from "@/components/mountains/MountainPhoto";
+import { MountainNameTransition } from "@/components/transitions/MountainNameTransition";
 import { AppLink } from "@/components/ui/AppLink";
 import { difficultyStars } from "@/config/mountains";
 import { planPathForMountain } from "@/config/navigation";
@@ -54,7 +55,11 @@ export function MountainDetail({ mountain }: MountainDetailProps) {
           </p>
         </div>
 
-        <h1 className="text-3xl leading-tight font-bold">{mountain.name}</h1>
+        <h1 className="text-3xl leading-tight font-bold">
+          <MountainNameTransition mountainId={mountain.id}>
+            {mountain.name}
+          </MountainNameTransition>
+        </h1>
       </header>
 
       {/* 別の山へ移ったら「読み込めなかった」状態を持ち越さないよう作り直す。 */}
