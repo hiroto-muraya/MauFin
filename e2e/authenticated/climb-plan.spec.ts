@@ -80,7 +80,9 @@ test("宿泊するを選ぶと宿泊場所が現れる", async ({ page }) => {
 test("登る山が指定されていなければ山を探す導線を出す", async ({ page }) => {
   await page.goto(APP_ROUTES.plans);
 
-  await expect(page.getByRole("heading", { name: "登山計画" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "登山計画", exact: true }),
+  ).toBeVisible();
   // 山をまだ選んでいないだけなので、エラーとしては出さない。
   await expect(
     page.getByText("登る山が決まっていません", { exact: false }),
@@ -104,4 +106,14 @@ test("存在しない山を指定した場合はエラーとして出す", async
   await expect(
     page.getByRole("button", { name: "登山計画を登録" }),
   ).toBeHidden();
+});
+
+// 一覧の中身はテスト用アカウントの登録状況で変わるため、描画されることだけを見る。
+test("登山計画画面に登録済みの計画一覧が出る", async ({ page }) => {
+  await page.goto(APP_ROUTES.plans);
+
+  await expect(
+    page.getByRole("heading", { name: "登録済みの登山計画" }),
+  ).toBeVisible();
+  await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
 });

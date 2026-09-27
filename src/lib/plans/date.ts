@@ -30,3 +30,16 @@ export function toPlanDateValue(
 export function todayPlanDate(): string {
   return toPlanDateValue(new Date());
 }
+
+/**
+ * `YYYY-MM-DD` を一覧に出す日付へ整形する。
+ * Dateへ戻すと時間帯によって前後の日にずれるため、文字列のまま組み立てる。
+ */
+export function formatPlanDate(planDate: string): string {
+  if (!PLAN_DATE_PATTERN.test(planDate)) {
+    return planDate;
+  }
+
+  const [year, month, day] = planDate.split("-").map(Number);
+  return `${year}年${month}月${day}日`;
+}

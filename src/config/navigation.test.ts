@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   APP_ROUTES,
+  climbPlanDocumentApiPath,
   GUEST_ONLY_ROUTE_PREFIXES,
   matchesRoutePrefix,
   mountainDetailPath,
   PLAN_MOUNTAIN_PARAM,
   PUBLIC_ROUTE_PREFIXES,
+  planDocumentPath,
   planPathForMountain,
 } from "@/config/navigation";
 
@@ -108,5 +110,15 @@ describe("planPathForMountain", () => {
     expect(planPathForMountain(8)).toBe(
       `${APP_ROUTES.plans}?${PLAN_MOUNTAIN_PARAM}=8`,
     );
+  });
+});
+
+describe("登山計画書のパス", () => {
+  it("画面は登山計画の配下に、計画IDで組み立てる", () => {
+    expect(planDocumentPath(7)).toBe("/plans/7/document");
+  });
+
+  it("APIは作成と更新で同じパスを使う", () => {
+    expect(climbPlanDocumentApiPath(7)).toBe("/api/plans/7/document");
   });
 });

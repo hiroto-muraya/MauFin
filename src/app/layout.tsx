@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { AppHeader } from "@/components/layouts/AppHeader";
 import { AriaRouterProvider } from "@/components/providers/AriaRouterProvider";
+import { PageTransition } from "@/components/transitions/PageTransition";
 import { APP_COLORS, APP_THEME_STYLE } from "@/config/theme";
 import "./globals.css";
 
@@ -25,7 +26,7 @@ export default function RootLayout({
       <body className="min-h-full bg-brand">
         <AriaRouterProvider>
           <AppHeader />
-          {children}
+          <PageTransition>{children}</PageTransition>
         </AriaRouterProvider>
       </body>
     </html>

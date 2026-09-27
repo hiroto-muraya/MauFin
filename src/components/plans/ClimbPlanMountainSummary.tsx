@@ -1,3 +1,4 @@
+import { MountainNameTransition } from "@/components/transitions/MountainNameTransition";
 import { AppLink } from "@/components/ui/AppLink";
 import { difficultyStars } from "@/config/mountains";
 import { mountainDetailPath } from "@/config/navigation";
@@ -36,7 +37,11 @@ export function ClimbPlanMountainSummary({
         </p>
       </div>
 
-      <p className="text-2xl leading-tight font-bold">{mountain.name}</p>
+      <p className="text-2xl leading-tight font-bold">
+        <MountainNameTransition mountainId={mountain.id}>
+          {mountain.name}
+        </MountainNameTransition>
+      </p>
 
       <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-2">
         <div className="flex gap-2">
