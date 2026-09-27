@@ -21,6 +21,10 @@
     both;
   --animate-brand-in: brand-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
 
+  /* 写真が読み込めたときの現れ方。ぼかしと拡大が解けながら、焦点が合うように見せる。 */
+  --ease-photo-reveal: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-photo-placeholder-in: photo-placeholder-in 0.4s ease-out both;
+
   @keyframes reveal {
     from {
       opacity: 0;
@@ -30,6 +34,16 @@
     to {
       opacity: 1;
       scale: 1;
+    }
+  }
+
+  @keyframes photo-placeholder-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
     }
   }
 
