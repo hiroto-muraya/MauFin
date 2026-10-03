@@ -1,0 +1,22 @@
+/** 登山記録画面のフォーム全体に出す文言。 */
+export const CLIMB_RECORD_MESSAGES = {
+  /** 登録できたときの通知。仕様書9-2の通り画面は遷移しないため、続けて登録できることも伝える。 */
+  created: "登山記録を登録しました。続けて別の記録を登録できます。",
+  /**
+   * 登録に失敗したときの文言。
+   * APIはサーバー側の失敗でDBやStorageの生のエラーを返すため、画面には出さずこれに置き換える。
+   */
+  unavailable: "登山記録の登録に失敗しました。時間をおいてお試しください。",
+  unauthenticated:
+    "ログインの有効期限が切れている可能性があります。ログインし直してから登録してください。",
+} as const;
+
+/** 項目ごとの文言。react-aria の `Form validationErrors` へ入力名をキーにして配る。 */
+export const CLIMB_RECORD_FIELD_MESSAGES = {
+  climbedDateRequired: "登山日を入力してください",
+  climbedDateInvalid: "登山日は日付で入力してください",
+  climbedDateFuture: "登山日は本日以前の日付を選んでください",
+  weatherRequired: "天候を選んでください",
+  photosRequired: "写真を1枚以上選んでください",
+  photosInvalidType: "写真には画像ファイルを選んでください",
+} as const;
