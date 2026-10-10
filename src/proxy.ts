@@ -27,7 +27,7 @@ export async function proxy(request: NextRequest) {
 
       // Basic認証
       const expectedUser = process.env.BASIC_AUTH_USER;
-      const expectedPassword = process.env.BASIC_AUTH_PASSWORD;
+      const expectedPassword = process.env.BASIC_AUTH_SECRET_KEY;
 
       // 環境変数の設定漏れがあればアクセスを許可しない
       if (!expectedUser || !expectedPassword) {
