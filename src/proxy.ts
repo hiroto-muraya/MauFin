@@ -25,7 +25,6 @@ function safeCompare(a: string, b: string): boolean {
  */
 export async function proxy(request: NextRequest) {
 
-    export async function proxy(request: NextRequest) {
       // Basic認証
       const expectedUser = process.env.BASIC_AUTH_USER;
       const expectedPassword = process.env.BASIC_AUTH_PASSWORD;
