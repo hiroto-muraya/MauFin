@@ -61,6 +61,7 @@ export function planDocumentPath(planId: number): string {
 export const API_ROUTES = {
   mountains: "/api/mountains",
   plans: "/api/plans",
+  records: "/api/records",
 } as const;
 
 /** 登山計画登録APIのパス。山詳細と同じく、IDが動的に決まるため関数で組み立てる。 */
