@@ -1,4 +1,5 @@
 import { ACCOMMODATION_STAY_VALUE, ROUTE_UNDECIDED_TEXT } from "@/config/plans";
+import { readField } from "@/lib/formData";
 import { saveClimbPlanDocument } from "@/lib/plans/client";
 import type {
   ClimbPlanDocumentFormState,
@@ -8,7 +9,6 @@ import { DOCUMENT_FIELD } from "@/lib/plans/documentFormState";
 import { validateClimbPlanDocumentForm } from "@/lib/plans/documentValidation";
 import {
   readClimbPlanFormValues,
-  readField,
   toClimbPlanRequest,
 } from "@/lib/plans/formAction";
 import type { ClimbPlanDocumentRequest } from "@/lib/plans/types";
