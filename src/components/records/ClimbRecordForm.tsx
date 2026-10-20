@@ -14,8 +14,10 @@ import {
 } from "@/components/records/ClimbRecordPhotoField";
 import { AppAlert } from "@/components/ui/AppAlert";
 import { AppButton } from "@/components/ui/AppButton";
+import { AppLink } from "@/components/ui/AppLink";
 import { AppRadioGroup } from "@/components/ui/AppRadioGroup";
 import { AppTextField } from "@/components/ui/AppTextField";
+import { myPageTabPath } from "@/config/navigation";
 import { WEATHER_OPTIONS } from "@/config/records";
 import { submitClimbRecord } from "@/lib/records/formAction";
 import {
@@ -87,7 +89,17 @@ export function ClimbRecordForm({ today }: ClimbRecordFormProps) {
       ) : null}
 
       {state.createdRecord === null ? null : (
-        <AppAlert tone="success">{CLIMB_RECORD_MESSAGES.created}</AppAlert>
+        <div className="flex flex-col gap-3">
+          <AppAlert tone="success">{CLIMB_RECORD_MESSAGES.created}</AppAlert>
+          <AppLink
+            href={myPageTabPath("records")}
+            variant="chip"
+            icon="person"
+            className="self-start"
+          >
+            登山記録一覧を見る
+          </AppLink>
+        </div>
       )}
 
       {/* 登録できるたびに作り直し、入力欄を初期値へ戻す。 */}

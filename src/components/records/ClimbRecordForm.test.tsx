@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { myPageTabPath } from "@/config/navigation";
 import { RECORD_FIELD } from "@/lib/records/formState";
 import {
   CLIMB_RECORD_FIELD_MESSAGES,
@@ -197,6 +198,9 @@ describe("ClimbRecordForm", () => {
         CLIMB_RECORD_MESSAGES.created,
       );
     });
+    expect(
+      screen.getByRole("link", { name: "登山記録一覧を見る" }),
+    ).toHaveAttribute("href", myPageTabPath("records"));
     expect(screen.getByLabelText("登った山")).toHaveValue("");
     expect(screen.getByRole("radio", { name: "晴れ" })).not.toBeChecked();
     expect(screen.queryByText("summit.jpg")).not.toBeInTheDocument();
