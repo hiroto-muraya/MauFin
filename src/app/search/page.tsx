@@ -17,7 +17,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const values = toFormValues(await searchParams);
 
   return (
-    <main className="min-h-dvh w-full bg-brand px-4 pt-24 pb-12 text-content-inverse">
+    <main className="min-h-dvh w-full px-4 pt-24 pb-12 text-content-inverse">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
         <header className="flex flex-col gap-1">
           <h1 className="text-2xl font-bold">山を探す</h1>

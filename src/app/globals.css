@@ -199,6 +199,10 @@
   --page-transition-rise-offset: 12px;
   --page-transition-morph: 420ms;
   --page-transition-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* ホームの山が右端のあしらいへ退く（戻るときは広がる）時間。本文の切り替えより長く取り、余韻を残す。 */
+  --home-mountain-transition: 900ms;
+  /* ホームの空が消える（戻るときは現れる）時間。山が退き切る前に消し、山だけが残るように見せる。 */
+  --home-sky-transition: 500ms;
 }
 
 @keyframes page-fade-in {
@@ -305,6 +309,39 @@
 }
 
 /*
+ * ホームの山と空（HOME_MOUNTAIN_TRANSITION_NAME / HOME_SKY_TRANSITION_NAME）。
+ *
+ * 重なり順は 空 < 山 < 本文 < ヘッダー。遷移後の画面でも山のあしらいは本文の後ろにあるため、
+ * 遷移の間も本文の後ろを通らせる。途中で前後が入れ替わると、終わった瞬間に山が本文の裏へ跳ぶ。
+ */
+::view-transition-group(home-sky) {
+  z-index: 1;
+}
+
+::view-transition-old(home-sky),
+::view-transition-new(home-sky) {
+  animation-duration: var(--home-sky-transition);
+  animation-timing-function: ease-out;
+}
+
+::view-transition-group(home-mountain) {
+  z-index: 2;
+  animation-duration: var(--home-mountain-transition);
+  animation-timing-function: var(--page-transition-ease);
+}
+
+::view-transition-group(.nav-forward),
+::view-transition-group(.nav-back),
+::view-transition-group(.page-fade),
+::view-transition-group(.skeleton-exit) {
+  z-index: 3;
+}
+
+::view-transition-group(.morph) {
+  z-index: 4;
+}
+
+/*
  * 共通ヘッダーは動かさない。本文だけが動いたことが分かるよう、位置の手掛かりとして残す。
  * 古い側を消しておかないと、新旧のヘッダーが一瞬重なって見える。
  */
@@ -331,5 +368,6 @@
     --page-transition-slide-offset: 0px;
     --page-transition-rise-offset: 0px;
     --page-transition-morph: 0s;
+    --home-mountain-transition: 0s;
   }
 }

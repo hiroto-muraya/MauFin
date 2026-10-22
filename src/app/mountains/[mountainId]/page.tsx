@@ -61,7 +61,7 @@ export default async function MountainDetailPage({
   }
 
   return (
-    <main className="min-h-dvh w-full bg-brand px-4 pt-24 pb-12 text-content-inverse">
+    <main className="min-h-dvh w-full px-4 pt-24 pb-12 text-content-inverse">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
         <AppLink
           href={backToResultsHref}
