@@ -73,3 +73,12 @@ export function mountainNameTransitionName(mountainId: number): string {
 
 /** 共通ヘッダーの名前。globals.css でこの名前のアニメーションを止める。 */
 export const SITE_HEADER_TRANSITION_NAME = "site-header";
+
+/**
+ * ホーム画面の手前の山の名前。ホームの山と、他の画面の右端に置く山のあしらいに同じ名前を付け、
+ * ホームから離れるときは山が右へ退いてあしらいになり、戻るときはあしらいが広がって山に戻るように見せる。
+ */
+export const HOME_MOUNTAIN_TRANSITION_NAME = "home-mountain";
+
+/** ホーム画面の空の名前。本文と切り離し、スライドさせずにフェードだけで出入りさせる。 */
+export const HOME_SKY_TRANSITION_NAME = "home-sky";

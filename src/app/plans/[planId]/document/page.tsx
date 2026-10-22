@@ -40,7 +40,7 @@ function ClimbPlanDocumentPageLayout({
   children: ReactNode;
 }) {
   return (
-    <main className="min-h-dvh w-full bg-brand px-4 pt-24 pb-12 text-content-inverse print:min-h-0 print:bg-white print:p-0">
+    <main className="min-h-dvh w-full px-4 pt-24 pb-12 text-content-inverse print:min-h-0 print:bg-white print:p-0">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 print:max-w-none">
         <header className="flex flex-col gap-1 print:hidden">
           <h1 className="text-2xl font-bold">登山計画書</h1>

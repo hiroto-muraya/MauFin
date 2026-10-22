@@ -2,6 +2,16 @@
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 
+// mountainsは多対1のため、埋め込みは1件のオブジェクトで返る(山が消されていればnull)。
+// climb_plan_documentsは1対1の制約の有無で配列にもオブジェクトにもなるため、両方を受ける。
+// 型生成をしていないクライアントは埋め込みを配列と推論するため、実際の形を明示する。
+type PlanRow = {
+  id: number
+  planned_date: string
+  mountains: { name: string } | null
+  climb_plan_documents: { id: number }[] | { id: number } | null
+}
+
 export async function GET() {
   const supabase = await createSupabaseServerClient()
 
@@ -15,6 +25,7 @@ export async function GET() {
     .select('id, planned_date, mountains(name), climb_plan_documents(id)')
     .eq('user_id', user.id)
     .order('planned_date', { ascending: true })
+    .returns<PlanRow[]>()
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 })

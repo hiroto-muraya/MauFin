@@ -8,7 +8,7 @@ import { MOUNTAIN_DETAIL_MESSAGES } from "@/lib/mountains/messages";
  */
 export default function MountainNotFound() {
   return (
-    <main className="min-h-dvh w-full bg-brand px-4 pt-24 pb-12 text-content-inverse">
+    <main className="min-h-dvh w-full px-4 pt-24 pb-12 text-content-inverse">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
         <section
           className="flex flex-col items-start gap-3 border-ui border-content-inverse/20 bg-surface-inverse/65 p-6"

@@ -15,7 +15,7 @@ const barStyles = "bg-content-inverse/20";
  */
 export default function SearchResultsLoading() {
   return (
-    <main className="min-h-dvh w-full bg-brand px-4 pt-24 pb-12 text-content-inverse">
+    <main className="min-h-dvh w-full px-4 pt-24 pb-12 text-content-inverse">
       <div
         className="mx-auto flex w-full max-w-2xl animate-pulse flex-col gap-6 motion-reduce:animate-none"
         aria-hidden="true"

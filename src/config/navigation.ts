@@ -1,3 +1,5 @@
+import type { MyPageTab } from "@/config/mypage";
+
 export const APP_ROUTES = {
   home: "/",
   login: "/login",
@@ -36,6 +38,17 @@ export function matchesRoutePrefix(
 /** 登山計画画面へ「登る山」を引き継ぐURLパラメータ名。 */
 export const PLAN_MOUNTAIN_PARAM = "mountain";
 
+/** マイページで開く一覧を指すURLパラメータ名。 */
+export const MYPAGE_TAB_PARAM = "tab";
+
+/**
+ * マイページの一覧を指定して開くパス。
+ * 登録を終えた画面から、登録したものが並ぶ一覧へ直接案内するために使う。
+ */
+export function myPageTabPath(tab: MyPageTab): string {
+  return `${APP_ROUTES.myPage}?${MYPAGE_TAB_PARAM}=${tab}`;
+}
+
 /** 山詳細画面のパス。IDが動的に決まるため、定数ではなく関数で組み立てる。 */
 export function mountainDetailPath(mountainId: number): string {
   return `${APP_ROUTES.mountains}/${mountainId}`;
@@ -62,7 +75,15 @@ export const API_ROUTES = {
   mountains: "/api/mountains",
   plans: "/api/plans",
   records: "/api/records",
+  myPageCandidates: "/api/mypage/candidates",
+  myPagePlans: "/api/mypage/plans",
+  myPageRecords: "/api/mypage/records",
 } as const;
+
+/** 登山候補削除APIのパス。候補IDが動的に決まるため関数で組み立てる。 */
+export function myPageCandidateApiPath(candidateId: number): string {
+  return `${API_ROUTES.myPageCandidates}/${candidateId}`;
+}
 
 /** 登山計画登録APIのパス。山詳細と同じく、IDが動的に決まるため関数で組み立てる。 */
 export function climbPlansApiPath(mountainId: number): string {
