@@ -85,6 +85,11 @@ export function myPageCandidateApiPath(candidateId: number): string {
   return `${API_ROUTES.myPageCandidates}/${candidateId}`;
 }
 
+/** 登山候補追加APIのパス。山IDが動的に決まるため関数で組み立てる。 */
+export function mountainCandidatesApiPath(mountainId: number): string {
+  return `${API_ROUTES.mountains}/${mountainId}/candidates`;
+}
+
 /** 登山計画登録APIのパス。山詳細と同じく、IDが動的に決まるため関数で組み立てる。 */
 export function climbPlansApiPath(mountainId: number): string {
   return `${API_ROUTES.mountains}/${mountainId}/plans`;
