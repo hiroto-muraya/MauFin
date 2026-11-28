@@ -46,3 +46,8 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /blob-report/
+
+# IDE / 旧Java構成のビルド成果物 / ローカルのcookie
+/.idea/
+/target/
+/cookies.txt

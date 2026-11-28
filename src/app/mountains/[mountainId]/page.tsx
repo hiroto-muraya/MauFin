@@ -5,6 +5,7 @@ import { MountainDetail } from "@/components/mountains/MountainDetail";
 import { AppAlert } from "@/components/ui/AppAlert";
 import { AppLink } from "@/components/ui/AppLink";
 import { APP_ROUTES } from "@/config/navigation";
+import { isMountainCandidate } from "@/lib/candidates/status";
 import {
   parseSearchCriteria,
   type SearchParamsInput,
@@ -48,6 +49,10 @@ export default async function MountainDetailPage({
   const { mountainId } = await params;
   const criteria = parseSearchCriteria(await searchParams);
   const result = await getMountain(mountainId);
+  // 山が取れたときだけ問い合わせる。取れない山の候補状態は画面に出す場所が無い。
+  const isCandidate = result.ok
+    ? await isMountainCandidate(result.mountain.id)
+    : false;
 
   const backToResultsHref = `${APP_ROUTES.searchResults}?${toSearchParams(criteria).toString()}`;
 
@@ -73,7 +78,10 @@ export default async function MountainDetailPage({
         </AppLink>
 
         {result.ok ? (
-          <MountainDetail mountain={result.mountain} />
+          <MountainDetail
+            mountain={result.mountain}
+            isCandidate={isCandidate}
+          />
         ) : (
           <AppAlert tone="danger">
             {MOUNTAIN_DETAIL_MESSAGES.unavailable}
