@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { MountainCandidateButton } from "@/components/mountains/MountainCandidateButton";
 import { MountainPhoto } from "@/components/mountains/MountainPhoto";
 import { MountainNameTransition } from "@/components/transitions/MountainNameTransition";
 import { AppLink } from "@/components/ui/AppLink";
@@ -15,6 +16,8 @@ import type { Mountain } from "@/lib/mountains/types";
 
 type MountainDetailProps = {
   mountain: Mountain;
+  /** ログイン中の利用者が、この山をすでに登山候補に加えているか。 */
+  isCandidate: boolean;
 };
 
 type DetailRowProps = {
@@ -35,7 +38,7 @@ function DetailRow({ term, children }: DetailRowProps) {
  * 山詳細画面の本体。仕様書6-1の表示項目をすべて出す。
  * DBで null を許している項目は「未登録」に置き換え、行そのものは残す。
  */
-export function MountainDetail({ mountain }: MountainDetailProps) {
+export function MountainDetail({ mountain, isCandidate }: MountainDetailProps) {
   const mapUrl = toSafeHttpUrl(mountain.map_link);
 
   return (
@@ -121,14 +124,21 @@ export function MountainDetail({ mountain }: MountainDetailProps) {
         </dl>
       </section>
 
-      <AppLink
-        href={planPathForMountain(mountain.id)}
-        variant="action"
-        icon="plan"
-        className="self-start"
-      >
-        登山計画を作成
-      </AppLink>
+      <div className="flex flex-col items-start gap-4">
+        <AppLink
+          href={planPathForMountain(mountain.id)}
+          variant="action"
+          icon="plan"
+        >
+          登山計画を作成
+        </AppLink>
+
+        <MountainCandidateButton
+          mountainId={mountain.id}
+          mountainName={mountain.name}
+          initialAdded={isCandidate}
+        />
+      </div>
     </article>
   );
 }

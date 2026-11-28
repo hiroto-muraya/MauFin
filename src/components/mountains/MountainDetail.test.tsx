@@ -9,6 +9,7 @@ describe("MountainDetail", () => {
   it("仕様書6-1の表示項目を出す", () => {
     render(
       <MountainDetail
+        isCandidate={false}
         mountain={createMountain({
           name: "燕岳",
           region: "長野県",
@@ -41,7 +42,10 @@ describe("MountainDetail", () => {
   it("地図はリンクにし、別のタブで開くことを伝える", () => {
     render(
       <MountainDetail
-        mountain={createMountain({ map_link: "https://maps.example.com/takao" })}
+        isCandidate={false}
+        mountain={createMountain({
+          map_link: "https://maps.example.com/takao",
+        })}
       />,
     );
 
@@ -55,6 +59,7 @@ describe("MountainDetail", () => {
   it("http(s)でない地図のURLはリンクにしない", () => {
     render(
       <MountainDetail
+        isCandidate={false}
         mountain={createMountain({ map_link: "javascript:alert(1)" })}
       />,
     );
@@ -67,6 +72,7 @@ describe("MountainDetail", () => {
   it("未登録の項目でも行そのものは残す", () => {
     render(
       <MountainDetail
+        isCandidate={false}
         mountain={createMountain({
           image_url: null,
           map_link: null,
@@ -83,7 +89,12 @@ describe("MountainDetail", () => {
   });
 
   it("難易度の★は装飾として扱い、段階名は行が読み上げる", () => {
-    render(<MountainDetail mountain={createMountain({ difficulty: "上級" })} />);
+    render(
+      <MountainDetail
+        isCandidate={false}
+        mountain={createMountain({ difficulty: "上級" })}
+      />,
+    );
 
     expect(screen.getByText("★★★")).toHaveAttribute("aria-hidden", "true");
     expect(screen.getByText("難易度")).toBeInTheDocument();
@@ -92,7 +103,10 @@ describe("MountainDetail", () => {
 
   it("想定外の難易度でも表示が壊れない", () => {
     render(
-      <MountainDetail mountain={createMountain({ difficulty: "初心者" })} />,
+      <MountainDetail
+        isCandidate={false}
+        mountain={createMountain({ difficulty: "初心者" })}
+      />,
     );
 
     expect(screen.getByText("☆☆☆")).toBeInTheDocument();
@@ -100,10 +114,32 @@ describe("MountainDetail", () => {
   });
 
   it("登山計画画面へこの山を引き継ぐ導線を持つ", () => {
-    render(<MountainDetail mountain={createMountain({ id: 8 })} />);
+    render(
+      <MountainDetail
+        isCandidate={false}
+        mountain={createMountain({ id: 8 })}
+      />,
+    );
 
     expect(
       screen.getByRole("link", { name: "登山計画を作成" }),
     ).toHaveAttribute("href", `/plans?${PLAN_MOUNTAIN_PARAM}=8`);
+  });
+
+  it("登山候補に追加するボタンを持つ", () => {
+    render(<MountainDetail isCandidate={false} mountain={createMountain()} />);
+
+    expect(
+      screen.getByRole("button", { name: "登山候補に追加" }),
+    ).toBeInTheDocument();
+  });
+
+  it("追加済みの山では追加ボタンの代わりに追加済みと伝える", () => {
+    render(<MountainDetail isCandidate mountain={createMountain()} />);
+
+    expect(
+      screen.queryByRole("button", { name: "登山候補に追加" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("登山候補に追加済みです")).toBeInTheDocument();
   });
 });
