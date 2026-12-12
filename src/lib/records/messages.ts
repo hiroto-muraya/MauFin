@@ -1,3 +1,5 @@
+import { PHOTO_MAX_COUNT, PHOTO_MAX_TOTAL_BYTES } from "@/config/records";
+
 /** 登山記録画面のフォーム全体に出す文言。 */
 export const CLIMB_RECORD_MESSAGES = {
   /** 登録できたときの通知。仕様書9-2の通り画面は遷移しないため、行き先と続けて登録できることを伝える。 */
@@ -20,4 +22,6 @@ export const CLIMB_RECORD_FIELD_MESSAGES = {
   weatherRequired: "天候を選んでください",
   photosRequired: "写真を1枚以上選んでください",
   photosInvalidType: "写真には画像ファイルを選んでください",
+  photosTooMany: `写真は${PHOTO_MAX_COUNT}枚まで選べます`,
+  photosTooLarge: `写真の合計サイズは${PHOTO_MAX_TOTAL_BYTES / 1024 / 1024}MB以下にしてください`,
 } as const;

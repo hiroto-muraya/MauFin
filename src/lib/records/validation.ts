@@ -1,4 +1,10 @@
-import { isPhotoFile, isWeather } from "@/config/records";
+import {
+  isPhotoFile,
+  isWeather,
+  PHOTO_MAX_COUNT,
+  PHOTO_MAX_TOTAL_BYTES,
+  totalPhotoBytes,
+} from "@/config/records";
 import { PLAN_DATE_PATTERN } from "@/lib/plans/date";
 import type {
   ClimbRecordFormValues,
@@ -37,7 +43,7 @@ export function validateWeather(weather: string): string | null {
 }
 
 /**
- * 写真を検証する。仕様書9-1の通り1枚以上が必須。
+ * 写真を検証する。仕様書9-1の通り1枚以上が必須。上限は枚数と合計サイズ（`config/records.ts`）。
  * ファイル選択は画像に絞っているが、OSのダイアログで種類を切り替えると他のファイルも
  * 選べてしまうため、種類も確かめる。
  */
@@ -47,6 +53,14 @@ export function validatePhotos(photos: readonly File[]): string | null {
   }
   if (!photos.every(isPhotoFile)) {
     return CLIMB_RECORD_FIELD_MESSAGES.photosInvalidType;
+  }
+  // 枚数と合計サイズの上限はAPIと同じ値。サーバーの上限を超えるとNetlify側で弾かれ、
+  // 原因が伝わらないため、送る前に画面で知らせる。
+  if (photos.length > PHOTO_MAX_COUNT) {
+    return CLIMB_RECORD_FIELD_MESSAGES.photosTooMany;
+  }
+  if (totalPhotoBytes(photos) > PHOTO_MAX_TOTAL_BYTES) {
+    return CLIMB_RECORD_FIELD_MESSAGES.photosTooLarge;
   }
   return null;
 }
