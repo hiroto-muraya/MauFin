@@ -72,6 +72,32 @@ describe("validatePhotos", () => {
   });
 });
 
+describe("validatePhotos の上限", () => {
+  const MB = 1024 * 1024;
+  const photoOf = (bytes: number) =>
+    new File([new Uint8Array(bytes)], "p.jpg", { type: "image/jpeg" });
+
+  it("3枚までは通し、4枚目からは誤りにする", () => {
+    expect(validatePhotos([PHOTO, PHOTO, PHOTO])).toBeNull();
+    expect(validatePhotos([PHOTO, PHOTO, PHOTO, PHOTO])).toBe(
+      CLIMB_RECORD_FIELD_MESSAGES.photosTooMany,
+    );
+  });
+
+  it("合計がちょうど4MBなら通し、超えたら誤りにする", () => {
+    expect(validatePhotos([photoOf(2 * MB), photoOf(2 * MB)])).toBeNull();
+    expect(validatePhotos([photoOf(2 * MB), photoOf(2 * MB + 1)])).toBe(
+      CLIMB_RECORD_FIELD_MESSAGES.photosTooLarge,
+    );
+  });
+
+  it("1枚でも4MBを超えていれば誤りにする", () => {
+    expect(validatePhotos([photoOf(5 * MB)])).toBe(
+      CLIMB_RECORD_FIELD_MESSAGES.photosTooLarge,
+    );
+  });
+});
+
 describe("validateClimbRecordForm", () => {
   it("誤りの無い入力なら空を返す", () => {
     const values = {

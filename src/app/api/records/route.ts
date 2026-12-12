@@ -1,4 +1,4 @@
-import { PHOTO_MAX_BYTES, PHOTO_MAX_COUNT, photoExtension } from '@/config/records'
+import { PHOTO_MAX_COUNT, PHOTO_MAX_TOTAL_BYTES, photoExtension, totalPhotoBytes } from '@/config/records'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 
@@ -44,8 +44,8 @@ export async function POST(request: Request) {
   if (photos.some((file) => photoExtension(file.type) === null)) {
     return NextResponse.json({ error: '写真はJPEG・PNG・WebP・GIF・HEIC形式の画像を選択してください' }, { status: 400 })
   }
-  if (photos.some((file) => file.size > PHOTO_MAX_BYTES)) {
-    return NextResponse.json({ error: `写真は1枚あたり${PHOTO_MAX_BYTES / 1024 / 1024}MB以下にしてください` }, { status: 400 })
+  if (totalPhotoBytes(photos) > PHOTO_MAX_TOTAL_BYTES) {
+    return NextResponse.json({ error: `写真の合計サイズは${PHOTO_MAX_TOTAL_BYTES / 1024 / 1024}MB以下にしてください` }, { status: 400 })
   }
 
   // 写真をSupabase Storageにアップロード

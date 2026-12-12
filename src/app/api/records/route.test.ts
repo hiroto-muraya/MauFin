@@ -77,9 +77,9 @@ describe("POST /api/records の写真の検証", () => {
     expect(response.status).toBe(401);
   });
 
-  it("写真は10枚まで。11枚なら400を返し、アップロードしない", async () => {
+  it("写真は3枚まで。4枚なら400を返し、アップロードしない", async () => {
     const { upload } = stubSupabase();
-    const photos = Array.from({ length: 11 }, (_, i) =>
+    const photos = Array.from({ length: 4 }, (_, i) =>
       photo(`${i}.jpg`, "image/jpeg"),
     );
 
@@ -89,16 +89,16 @@ describe("POST /api/records の写真の検証", () => {
     expect(upload).not.toHaveBeenCalled();
   });
 
-  it("10枚ちょうどなら受け付ける", async () => {
+  it("3枚ちょうどなら受け付ける", async () => {
     const { upload } = stubSupabase();
-    const photos = Array.from({ length: 10 }, (_, i) =>
+    const photos = Array.from({ length: 3 }, (_, i) =>
       photo(`${i}.jpg`, "image/jpeg"),
     );
 
     const response = await post(photos);
 
     expect(response.status).toBe(201);
-    expect(upload).toHaveBeenCalledTimes(10);
+    expect(upload).toHaveBeenCalledTimes(3);
   });
 
   it.each([
@@ -114,22 +114,37 @@ describe("POST /api/records の写真の検証", () => {
     expect(upload).not.toHaveBeenCalled();
   });
 
-  it("1枚が10MBを超えたら400を返す", async () => {
+  it("写真の合計が4MBを超えたら400を返す", async () => {
     const { upload } = stubSupabase();
+    const MB = 1024 * 1024;
 
     const response = await post([
-      photo("big.jpg", "image/jpeg", 10 * 1024 * 1024 + 1),
+      photo("a.jpg", "image/jpeg", 2 * MB),
+      photo("b.jpg", "image/jpeg", 2 * MB + 1),
     ]);
 
     expect(response.status).toBe(400);
     expect(upload).not.toHaveBeenCalled();
   });
 
-  it("ちょうど10MBは受け付ける", async () => {
-    stubSupabase();
+  it("1枚で4MBを超えても400を返す", async () => {
+    const { upload } = stubSupabase();
 
     const response = await post([
-      photo("ok.jpg", "image/jpeg", 10 * 1024 * 1024),
+      photo("big.jpg", "image/jpeg", 4 * 1024 * 1024 + 1),
+    ]);
+
+    expect(response.status).toBe(400);
+    expect(upload).not.toHaveBeenCalled();
+  });
+
+  it("合計がちょうど4MBなら受け付ける", async () => {
+    stubSupabase();
+    const MB = 1024 * 1024;
+
+    const response = await post([
+      photo("a.jpg", "image/jpeg", 2 * MB),
+      photo("b.jpg", "image/jpeg", 2 * MB),
     ]);
 
     expect(response.status).toBe(201);

@@ -32,15 +32,23 @@ export function isPhotoFile(file: File): boolean {
 }
 
 /**
- * 登山記録APIがサーバー側で受け付ける写真の条件。
- * 画面側の絞り込みは回避できるため、APIが最終的な基準になる。
+ * 登山記録APIが受け付ける写真の条件。画面側の確認と、APIの最終的な確認の両方で使う。
+ *
+ * 上限はNetlify Functions(AWS Lambda)のリクエスト本文の上限(6MB)から決めている。
+ * 超えるとAPIのコードに届く前に500/502で弾かれ、原因が利用者に伝わらない。
+ * 本文はファイル以外の項目やmultipartの区切りも含み、base64で約3割増える場合もあるため、
+ * 写真の合計は4MBに抑える。
  *
  * 拡張子はファイル名ではなくMIMEタイプから決める。SVGはスクリプトを含められるため受け付けない。
  */
-export const PHOTO_MAX_COUNT = 10;
+export const PHOTO_MAX_COUNT = 3;
 
-/** 1枚あたりの上限(バイト)。 */
-export const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
+/** 1回の登録で送る写真の合計サイズの上限(バイト)。 */
+export const PHOTO_MAX_TOTAL_BYTES = 4 * 1024 * 1024;
+
+export function totalPhotoBytes(photos: readonly { size: number }[]): number {
+  return photos.reduce((sum, photo) => sum + photo.size, 0);
+}
 
 /** 受け付けるMIMEタイプと、保存時の拡張子。スマートフォンのHEIC/HEIFも受け付ける。 */
 export const PHOTO_EXTENSIONS: Readonly<Record<string, string>> = {
