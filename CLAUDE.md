@@ -90,7 +90,7 @@ Next.js (App Router) + Supabase + Tailwind CSS のアプリケーション。パ
 | `POST /api/mountains/[mountainId]/plans` | 登山計画登録。登山日必須・過去日不可、ルート未入力は「未定」、宿泊ありなら場所必須、時刻は30分刻み(HH:MM)                                                                                                                                       |
 | `POST /api/plans/[planId]/document`      | 登山計画書の新規作成。計画の内容を引き継ぎ(上書き指定可)、氏名・連絡先・緊急連絡先は必須。既存なら409                                                                                                                                           |
 | `PUT /api/plans/[planId]/document`       | 登山計画書の更新(404あり)                                                                                                                                                                                                                       |
-| `POST /api/records`                      | 登山記録登録。`multipart/form-data`(`mountain_name` `climbed_date` `weather` `comment` `photos`複数)。登山日・天候(4択)・写真1枚以上が必須。写真はStorageへ保存し `climb_record_photos` に登録。**写真は3枚・合計4MBまで**(Netlifyのリクエスト本文の上限6MBに合わせた値)、JPEG/PNG/WebP/GIF/HEICのみ。値は `src/config/records.ts` |
+| `POST /api/records`                      | 登山記録登録。`multipart/form-data`(`mountain_name` `climbed_date` `weather` `comment` `photos`複数)。登山日・天候(4択)・写真1枚以上が必須。写真はStorageへ保存し `climb_record_photos` に登録。**写真は3枚・合計4MBまで**(Netlifyのリクエスト本文の上限6MBに合わせた値)、JPEG/PNG/WebP/GIF/HEICのみ。値は `src/config/records.ts`。画面側は、写真を選んだ時点でJPEGへ変換・縮小してから送る(HEICはChrome等で読めないため変換。長辺2048px・1枚約1.3MB以下、Exifは消える。`src/lib/records/photoProcessing.ts`) |
 
 ## 7. 完了済み(2026-11-10時点、村谷が確認)
 
@@ -107,7 +107,6 @@ Next.js (App Router) + Supabase + Tailwind CSS のアプリケーション。パ
 
 - 登山計画の一覧/詳細/更新/削除など、画面側で必要になるAPI(仕様確定後に着手)
 - 環境変数名の統一、管理画面(山データ登録)は未確定
-- **写真の縮小(画面側)**: スマホの写真は1枚3〜8MBあり、合計4MBの上限に収まらない。画面側で縮小してから送る処理を追加する(フロント担当のAoshiと相談して着手。上限の値は `src/config/records.ts` と合わせる)
 - 本番リリースの設定(Netlifyの環境変数、Supabaseの本番ドメイン、テストデータの削除)
 - 上記以外は、ユーザーに確認してから着手する
 

@@ -3,8 +3,14 @@
 import { useEffect, useId, useState } from "react";
 import { Button, FileTrigger } from "react-aria-components";
 import { AppButton } from "@/components/ui/AppButton";
-import { isPhotoFile, PHOTO_ACCEPTED_TYPES } from "@/config/records";
+import {
+  isSelectablePhoto,
+  PHOTO_ACCEPTED_TYPES,
+  PHOTO_MAX_COUNT,
+} from "@/config/records";
 import { cn } from "@/lib/cn";
+import { CLIMB_RECORD_PHOTO_MESSAGES } from "@/lib/records/messages";
+import { processPhotos } from "@/lib/records/photoProcessing";
 
 /** 選んだ写真1枚。同じ名前のファイルを選んでも区別できるよう、選んだ時点で識別子を振る。 */
 export type SelectedPhoto = {
@@ -12,11 +18,9 @@ export type SelectedPhoto = {
   file: File;
 };
 
-/** ファイル選択の結果を、画像だけに絞って選択済みの写真へ変換する。 */
-export function toSelectedPhotos(files: FileList | null): SelectedPhoto[] {
-  return Array.from(files ?? [])
-    .filter(isPhotoFile)
-    .map((file) => ({ key: crypto.randomUUID(), file }));
+/** 変換・縮小を終えたファイルを、選択済みの写真にする。 */
+export function toSelectedPhotos(files: readonly File[]): SelectedPhoto[] {
+  return files.map((file) => ({ key: crypto.randomUUID(), file }));
 }
 
 type ClimbRecordPhotoFieldProps = {
@@ -63,6 +67,45 @@ export function ClimbRecordPhotoField({
   const descriptionId = useId();
   const errorId = useId();
   const hasError = errorMessage !== undefined;
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [notices, setNotices] = useState<string[]>([]);
+  const isLocked = isDisabled || isProcessing;
+  const isFull = photos.length >= PHOTO_MAX_COUNT;
+
+  /**
+   * 選んだ写真を、JPEGへの変換と縮小をしてから一覧に加える。
+   * 上限を超える分は加えない。縮小後は1枚あたりの目安に収まるため、枚数が合えば合計も収まる。
+   */
+  const handleSelect = async (files: FileList | null) => {
+    const picked = Array.from(files ?? []).filter(isSelectablePhoto);
+    if (picked.length === 0) {
+      return;
+    }
+
+    const accepted = picked.slice(
+      0,
+      Math.max(PHOTO_MAX_COUNT - photos.length, 0),
+    );
+    const skippedCount = picked.length - accepted.length;
+
+    setNotices([]);
+    setIsProcessing(true);
+    try {
+      const { photos: processed, failedNames } = await processPhotos(accepted);
+      onChange([...photos, ...toSelectedPhotos(processed)]);
+
+      const nextNotices: string[] = [];
+      if (skippedCount > 0) {
+        nextNotices.push(CLIMB_RECORD_PHOTO_MESSAGES.skipped(skippedCount));
+      }
+      if (failedNames.length > 0) {
+        nextNotices.push(CLIMB_RECORD_PHOTO_MESSAGES.failed(failedNames));
+      }
+      setNotices(nextNotices);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
 
   return (
     <fieldset
@@ -94,7 +137,7 @@ export function ClimbRecordPhotoField({
               </span>
               <Button
                 aria-label={`${file.name}を取り除く`}
-                isDisabled={isDisabled}
+                isDisabled={isLocked}
                 onPress={() =>
                   onChange(photos.filter((photo) => photo.key !== key))
                 }
@@ -116,11 +159,11 @@ export function ClimbRecordPhotoField({
       <FileTrigger
         acceptedFileTypes={PHOTO_ACCEPTED_TYPES}
         allowsMultiple
-        onSelect={(files) => onChange([...photos, ...toSelectedPhotos(files)])}
+        onSelect={handleSelect}
       >
         <AppButton
           variant="secondary"
-          isDisabled={isDisabled}
+          isDisabled={isLocked || isFull}
           className="self-start"
         >
           {photos.length === 0 ? "写真を選ぶ" : "写真を追加"}
@@ -132,6 +175,22 @@ export function ClimbRecordPhotoField({
           ? "1枚以上選んでください。複数枚まとめて選べます"
           : `${photos.length}枚選択中`}
       </p>
+
+      <p className="text-xs text-content-inverse/70">
+        {CLIMB_RECORD_PHOTO_MESSAGES.hint}
+      </p>
+
+      {isProcessing ? (
+        <output className="block text-sm text-content-inverse">
+          {CLIMB_RECORD_PHOTO_MESSAGES.processing}
+        </output>
+      ) : null}
+
+      {notices.map((notice) => (
+        <output key={notice} className="block text-sm text-feedback-danger">
+          {notice}
+        </output>
+      ))}
 
       {hasError ? (
         <p id={errorId} className="text-sm text-feedback-danger">

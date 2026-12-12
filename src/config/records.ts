@@ -21,14 +21,27 @@ export function isWeather(value: string): value is Weather {
   return WEATHER_VALUES.some((weather) => weather === value);
 }
 
-/** 写真として受け付けるファイルの種類。ファイル選択の絞り込みに使う。 */
-export const PHOTO_ACCEPTED_TYPES = ["image/*"];
+/**
+ * 写真として受け付けるファイルの種類。ファイル選択の絞り込みに使う。
+ * HEIC/HEIFは環境によってMIMEタイプが付かずファイル選択に出ないことがあるため、拡張子でも指定する。
+ */
+export const PHOTO_ACCEPTED_TYPES = ["image/*", ".heic", ".heif"];
 
 /** 画像かどうかをMIMEタイプの先頭で判定する。`image/*` と同じ範囲になる。 */
 export const PHOTO_MIME_PREFIX = "image/";
 
 export function isPhotoFile(file: File): boolean {
   return file.type.startsWith(PHOTO_MIME_PREFIX);
+}
+
+/** HEIC/HEIFかどうかをファイル名で判定する。MIMEタイプが空で渡される環境の補助。 */
+export function hasHeicExtension(file: File): boolean {
+  return /\.(heic|heif)$/i.test(file.name);
+}
+
+/** 写真の選択で受け付けるファイルか。画像、またはHEIC/HEIFの拡張子を持つもの。 */
+export function isSelectablePhoto(file: File): boolean {
+  return isPhotoFile(file) || hasHeicExtension(file);
 }
 
 /**
@@ -45,6 +58,14 @@ export const PHOTO_MAX_COUNT = 3;
 
 /** 1回の登録で送る写真の合計サイズの上限(バイト)。 */
 export const PHOTO_MAX_TOTAL_BYTES = 4 * 1024 * 1024;
+
+/** 1枚あたりの目安(バイト)。3枚そろえても合計の上限に収まるよう、合計を枚数で割った値にする。 */
+export const PHOTO_TARGET_BYTES = Math.floor(
+  PHOTO_MAX_TOTAL_BYTES / PHOTO_MAX_COUNT,
+);
+
+/** 送る前に縮小する長辺の上限(ピクセル)。 */
+export const PHOTO_MAX_EDGE = 2048;
 
 export function totalPhotoBytes(photos: readonly { size: number }[]): number {
   return photos.reduce((sum, photo) => sum + photo.size, 0);
