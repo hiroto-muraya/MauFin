@@ -22,6 +22,25 @@ async function getOwnedPlan(
     .maybeSingle()
 }
 
+// 更新を受け付ける列。これ以外(id・climb_plan_id・pdf_url・created_at など)は更新させない
+const UPDATABLE_COLUMNS = [
+  'climber_name',
+  'contact_phone',
+  'emergency_contact',
+  'planned_date',
+  'route_text',
+  'accommodation_flag',
+  'accommodation_place',
+  'members',
+  'summit_time',
+  'descent_time',
+  'gear_text',
+] as const
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 // 共通バリデーション(作成・更新どちらでも使う)
 function validateDocumentInput(body: {
   climber_name?: string
@@ -106,6 +125,10 @@ export async function POST(
     return NextResponse.json({ error: 'リクエストの形式が不正です' }, { status: 400 })
   }
 
+  if (!isPlainObject(body)) {
+    return NextResponse.json({ error: 'リクエストの形式が不正です' }, { status: 400 })
+  }
+
   const validationError = validateDocumentInput(body)
   if (validationError) {
     return NextResponse.json({ error: validationError }, { status: 400 })
@@ -163,10 +186,13 @@ export async function PUT(
     return NextResponse.json({ error: '登山計画が見つかりません' }, { status: 404 })
   }
 
-  let body: Record<string, unknown>
+  let body: unknown
   try {
     body = await request.json()
   } catch {
+    return NextResponse.json({ error: 'リクエストの形式が不正です' }, { status: 400 })
+  }
+  if (!isPlainObject(body)) {
     return NextResponse.json({ error: 'リクエストの形式が不正です' }, { status: 400 })
   }
 
@@ -175,9 +201,14 @@ export async function PUT(
     return NextResponse.json({ error: validationError }, { status: 400 })
   }
 
+  // 許可した列だけを更新する(リクエストの中身をそのままDBへ渡さない)
+  const changes = Object.fromEntries(
+    UPDATABLE_COLUMNS.filter((column) => column in body).map((column) => [column, body[column]])
+  )
+
   const { data, error } = await supabase
     .from('climb_plan_documents')
-    .update(body)
+    .update(changes)
     .eq('climb_plan_id', id)
     .select()
     .maybeSingle()

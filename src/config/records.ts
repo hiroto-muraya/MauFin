@@ -30,3 +30,30 @@ export const PHOTO_MIME_PREFIX = "image/";
 export function isPhotoFile(file: File): boolean {
   return file.type.startsWith(PHOTO_MIME_PREFIX);
 }
+
+/**
+ * 登山記録APIがサーバー側で受け付ける写真の条件。
+ * 画面側の絞り込みは回避できるため、APIが最終的な基準になる。
+ *
+ * 拡張子はファイル名ではなくMIMEタイプから決める。SVGはスクリプトを含められるため受け付けない。
+ */
+export const PHOTO_MAX_COUNT = 10;
+
+/** 1枚あたりの上限(バイト)。 */
+export const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
+
+/** 受け付けるMIMEタイプと、保存時の拡張子。スマートフォンのHEIC/HEIFも受け付ける。 */
+export const PHOTO_EXTENSIONS: Readonly<Record<string, string>> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "image/heic": "heic",
+  "image/heif": "heif",
+};
+
+export function photoExtension(mimeType: string): string | null {
+  return Object.hasOwn(PHOTO_EXTENSIONS, mimeType)
+    ? PHOTO_EXTENSIONS[mimeType]
+    : null;
+}

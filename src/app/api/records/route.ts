@@ -1,3 +1,4 @@
+import { PHOTO_MAX_BYTES, PHOTO_MAX_COUNT, photoExtension } from '@/config/records'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 
@@ -36,10 +37,21 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: '写真を1枚以上アップロードしてください' }, { status: 400 })
   }
 
+  // 写真の枚数・種類・サイズをサーバー側でも確認する(画面側の絞り込みは回避できるため)
+  if (photos.length > PHOTO_MAX_COUNT) {
+    return NextResponse.json({ error: `写真は${PHOTO_MAX_COUNT}枚までアップロードできます` }, { status: 400 })
+  }
+  if (photos.some((file) => photoExtension(file.type) === null)) {
+    return NextResponse.json({ error: '写真はJPEG・PNG・WebP・GIF・HEIC形式の画像を選択してください' }, { status: 400 })
+  }
+  if (photos.some((file) => file.size > PHOTO_MAX_BYTES)) {
+    return NextResponse.json({ error: `写真は1枚あたり${PHOTO_MAX_BYTES / 1024 / 1024}MB以下にしてください` }, { status: 400 })
+  }
+
   // 写真をSupabase Storageにアップロード
   const uploadedUrls: string[] = []
   for (const file of photos) {
-    const ext = file.name.split('.').pop() ?? 'jpg'
+    const ext = photoExtension(file.type) ?? 'jpg'
     const path = `${user.id}/${crypto.randomUUID()}.${ext}`
 
     const { error: uploadError } = await supabase.storage
