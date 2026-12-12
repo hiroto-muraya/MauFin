@@ -56,9 +56,10 @@ test("写真を選ぶと縮小表示され、取り除ける", async ({ page }) 
     buffer: png,
   });
 
-  await expect(page.getByText("summit.png")).toBeVisible();
+  // 選んだ写真は送る前にJPEGへ変換されるため、拡張子が .jpg に替わる。
+  await expect(page.getByText("summit.jpg")).toBeVisible();
   await expect(page.getByText("1枚選択中")).toBeVisible();
 
-  await page.getByRole("button", { name: "summit.pngを取り除く" }).click();
-  await expect(page.getByText("summit.png")).toBeHidden();
+  await page.getByRole("button", { name: "summit.jpgを取り除く" }).click();
+  await expect(page.getByText("summit.jpg")).toBeHidden();
 });

@@ -6,15 +6,20 @@ import { RECORD_FIELD } from "@/lib/records/formState";
 import {
   CLIMB_RECORD_FIELD_MESSAGES,
   CLIMB_RECORD_MESSAGES,
+  CLIMB_RECORD_PHOTO_MESSAGES,
 } from "@/lib/records/messages";
 import type { ClimbRecord } from "@/lib/records/types";
 
-const { createClimbRecord } = vi.hoisted(() => ({
+const { createClimbRecord, processPhotos } = vi.hoisted(() => ({
   createClimbRecord: vi.fn(),
+  processPhotos: vi.fn(),
 }));
 
 // APIとの通信だけを差し替える。入力の検証と送る内容の組み立ては実物を通す。
 vi.mock("@/lib/records/client", () => ({ createClimbRecord }));
+// 写真の変換と縮小はブラウザの画像処理(canvasなど)が要るため、jsdomでは動かせない。
+// 手順そのものは photoProcessing.test.ts で確かめ、ここでは画面との結び付きだけを見る。
+vi.mock("@/lib/records/photoProcessing", () => ({ processPhotos }));
 
 const { ClimbRecordForm } = await import(
   "@/components/records/ClimbRecordForm"
@@ -69,6 +74,11 @@ async function fillRequired(
 beforeEach(() => {
   vi.clearAllMocks();
   createClimbRecord.mockResolvedValue({ ok: true, record: CREATED_RECORD });
+  // 既定では、渡されたファイルをそのまま変換済みとして返す。
+  processPhotos.mockImplementation(async (files: readonly File[]) => ({
+    photos: [...files],
+    failedNames: [],
+  }));
   // jsdomは表示用のURLを作れないため、縮小表示の分だけ差し替える。
   URL.createObjectURL = vi.fn(() => "blob:preview");
   URL.revokeObjectURL = vi.fn();
@@ -124,7 +134,7 @@ describe("ClimbRecordForm", () => {
     const { container } = renderForm();
 
     const input = fileInput(container);
-    expect(input).toHaveAttribute("accept", "image/*");
+    expect(input).toHaveAttribute("accept", "image/*,.heic,.heif");
     expect(input).toHaveAttribute("multiple");
   });
 
@@ -139,6 +149,137 @@ describe("ClimbRecordForm", () => {
       expect(screen.getByText(name)).toBeInTheDocument();
     }
     expect(screen.getByText("3枚選択中")).toBeInTheDocument();
+  });
+
+  it("写真の枚数の上限を案内する", () => {
+    renderForm();
+
+    expect(
+      screen.getByText(CLIMB_RECORD_PHOTO_MESSAGES.hint),
+    ).toBeInTheDocument();
+  });
+
+  it("選んだ写真は変換・縮小したものを一覧に加え、元のファイルは使わない", async () => {
+    const user = userEvent.setup();
+    const { container } = renderForm();
+    processPhotos.mockResolvedValue({
+      photos: [photo("yama.jpg")],
+      failedNames: [],
+    });
+
+    await user.upload(fileInput(container), photo("yama.heic", "image/heic"));
+
+    expect(await screen.findByText("yama.jpg")).toBeInTheDocument();
+    expect(screen.queryByText("yama.heic")).not.toBeInTheDocument();
+    expect(processPhotos).toHaveBeenCalledWith([
+      expect.objectContaining({ name: "yama.heic" }),
+    ]);
+  });
+
+  it("MIMEタイプが空のHEICも写真として受け付ける", async () => {
+    const user = userEvent.setup();
+    const { container } = renderForm();
+
+    await user.upload(fileInput(container), photo("yama.heic", ""));
+
+    expect(await screen.findByText("yama.heic")).toBeInTheDocument();
+  });
+
+  it("画像でないファイルは変換にも回さず、加えない", async () => {
+    const user = userEvent.setup({ applyAccept: false });
+    const { container } = renderForm();
+
+    await user.upload(
+      fileInput(container),
+      photo("memo.pdf", "application/pdf"),
+    );
+
+    expect(processPhotos).not.toHaveBeenCalled();
+    expect(screen.queryByText("memo.pdf")).not.toBeInTheDocument();
+  });
+
+  it("変換できなかった写真は加えず、名前を挙げて知らせる", async () => {
+    const user = userEvent.setup();
+    const { container } = renderForm();
+    processPhotos.mockResolvedValue({
+      photos: [photo("ok.jpg")],
+      failedNames: ["broken.heic"],
+    });
+
+    await user.upload(fileInput(container), [
+      photo("ok.heic", "image/heic"),
+      photo("broken.heic", "image/heic"),
+    ]);
+
+    expect(await screen.findByText("ok.jpg")).toBeInTheDocument();
+    expect(
+      screen.getByText(CLIMB_RECORD_PHOTO_MESSAGES.failed(["broken.heic"])),
+    ).toBeInTheDocument();
+  });
+
+  it("上限の3枚を超える分は変換にも回さず、加えなかったことを知らせる", async () => {
+    const user = userEvent.setup();
+    const { container } = renderForm();
+
+    await user.upload(fileInput(container), [
+      photo("a.jpg"),
+      photo("b.jpg"),
+      photo("c.jpg"),
+      photo("d.jpg"),
+      photo("e.jpg"),
+    ]);
+
+    expect(await screen.findByText("3枚選択中")).toBeInTheDocument();
+    expect(screen.queryByText("d.jpg")).not.toBeInTheDocument();
+    expect(processPhotos).toHaveBeenCalledWith([
+      expect.objectContaining({ name: "a.jpg" }),
+      expect.objectContaining({ name: "b.jpg" }),
+      expect.objectContaining({ name: "c.jpg" }),
+    ]);
+    expect(
+      screen.getByText(CLIMB_RECORD_PHOTO_MESSAGES.skipped(2)),
+    ).toBeInTheDocument();
+  });
+
+  it("3枚そろったら、写真を追加するボタンを使えなくする", async () => {
+    const user = userEvent.setup();
+    const { container } = renderForm();
+
+    await user.upload(fileInput(container), [
+      photo("a.jpg"),
+      photo("b.jpg"),
+      photo("c.jpg"),
+    ]);
+
+    expect(
+      await screen.findByRole("button", { name: "写真を追加" }),
+    ).toBeDisabled();
+  });
+
+  it("変換している間は、その旨を出して、写真の取り除きと追加を止める", async () => {
+    const user = userEvent.setup();
+    const { container } = renderForm();
+    let finish: (value: { photos: File[]; failedNames: string[] }) => void =
+      () => {};
+    processPhotos.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+
+    await user.upload(fileInput(container), photo("a.heic", "image/heic"));
+
+    expect(
+      await screen.findByText(CLIMB_RECORD_PHOTO_MESSAGES.processing),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "写真を選ぶ" })).toBeDisabled();
+
+    finish({ photos: [photo("a.jpg")], failedNames: [] });
+
+    expect(await screen.findByText("a.jpg")).toBeInTheDocument();
+    expect(
+      screen.queryByText(CLIMB_RECORD_PHOTO_MESSAGES.processing),
+    ).not.toBeInTheDocument();
   });
 
   it("選んだ写真を1枚ずつ取り除ける", async () => {

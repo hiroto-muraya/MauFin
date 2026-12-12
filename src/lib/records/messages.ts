@@ -25,3 +25,13 @@ export const CLIMB_RECORD_FIELD_MESSAGES = {
   photosTooMany: `写真は${PHOTO_MAX_COUNT}枚まで選べます`,
   photosTooLarge: `写真の合計サイズは${PHOTO_MAX_TOTAL_BYTES / 1024 / 1024}MB以下にしてください`,
 } as const;
+
+/** 写真の入力欄に出す案内。選んだ時点で縮小や変換をするため、その結果もここで伝える。 */
+export const CLIMB_RECORD_PHOTO_MESSAGES = {
+  hint: `写真は${PHOTO_MAX_COUNT}枚まで選べます。送る前に自動で縮小します`,
+  processing: "写真を変換・縮小しています…",
+  skipped: (count: number) =>
+    `写真は${PHOTO_MAX_COUNT}枚までのため、${count}枚は追加していません`,
+  failed: (names: readonly string[]) =>
+    `${names.join("、")}を読み込めませんでした。別の写真を選んでください`,
+} as const;

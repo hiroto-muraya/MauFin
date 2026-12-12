@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { isPhotoFile, isWeather, WEATHER_OPTIONS } from "@/config/records";
+import {
+  hasHeicExtension,
+  isPhotoFile,
+  isSelectablePhoto,
+  isWeather,
+  PHOTO_MAX_COUNT,
+  PHOTO_MAX_TOTAL_BYTES,
+  PHOTO_TARGET_BYTES,
+  WEATHER_OPTIONS,
+} from "@/config/records";
 
 describe("WEATHER_OPTIONS", () => {
   // 登山記録APIが受け付ける値と1文字でもずれると、選んだ天候が400で拒まれる。
@@ -34,5 +43,33 @@ describe("isPhotoFile", () => {
       isPhotoFile(new File([""], "a.pdf", { type: "application/pdf" })),
     ).toBe(false);
     expect(isPhotoFile(new File([""], "a"))).toBe(false);
+  });
+});
+
+describe("isSelectablePhoto", () => {
+  it("画像のMIMEタイプか、HEIC/HEIFの拡張子があれば選べる", () => {
+    const file = (name: string, type: string) => new File([""], name, { type });
+
+    expect(isSelectablePhoto(file("a.jpg", "image/jpeg"))).toBe(true);
+    // 環境によってはHEICのMIMEタイプが空で渡される
+    expect(isSelectablePhoto(file("yama.heic", ""))).toBe(true);
+    expect(isSelectablePhoto(file("IMG_1.HEIF", ""))).toBe(true);
+    expect(isSelectablePhoto(file("memo.pdf", "application/pdf"))).toBe(false);
+    expect(isSelectablePhoto(file("noext", ""))).toBe(false);
+  });
+
+  it("拡張子の判定は大文字小文字を区別せず、末尾だけを見る", () => {
+    const file = (name: string) => new File([""], name);
+
+    expect(hasHeicExtension(file("a.HEIC"))).toBe(true);
+    expect(hasHeicExtension(file("a.heic.txt"))).toBe(false);
+  });
+});
+
+describe("写真の上限", () => {
+  it("1枚の目安は、枚数分そろえても合計の上限に収まる", () => {
+    expect(PHOTO_TARGET_BYTES * PHOTO_MAX_COUNT).toBeLessThanOrEqual(
+      PHOTO_MAX_TOTAL_BYTES,
+    );
   });
 });
