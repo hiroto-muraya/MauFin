@@ -31,3 +31,18 @@ test("新規登録画面のボタンと導線にアイコンが付く", async ({
     main.getByRole("link", { name: "ログイン" }).locator("svg"),
   ).toHaveCount(1);
 });
+
+test("スマホ表示ではヘッダーのログイン導線をアイコンだけにする", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(APP_ROUTES.login);
+
+  const navigation = page.getByRole("navigation", {
+    name: "メインナビゲーション",
+  });
+  const loginLink = navigation.getByRole("link", { name: "ログイン" });
+
+  await expect(loginLink.getByText("ログイン")).toBeHidden();
+  await expect(loginLink.locator("svg")).toBeVisible();
+});
