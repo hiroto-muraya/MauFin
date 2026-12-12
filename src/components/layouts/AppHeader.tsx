@@ -34,10 +34,11 @@ export async function AppHeader() {
               <li>
                 <AppLink
                   href={APP_ROUTES.login}
+                  aria-label="ログイン"
                   variant="headerAction"
                   icon="login"
                 >
-                  ログイン
+                  <span className="hidden sm:inline">ログイン</span>
                 </AppLink>
               </li>
             </ul>
@@ -45,18 +46,23 @@ export async function AppHeader() {
             <ul className="flex items-center gap-4 text-sm font-medium whitespace-nowrap sm:gap-7 sm:text-base">
               {HEADER_NAVIGATION_ITEMS.map((item) => (
                 <li key={item.href}>
-                  <AppLink href={item.href} icon={item.icon}>
-                    {item.label}
+                  <AppLink
+                    href={item.href}
+                    aria-label={item.label}
+                    icon={item.icon}
+                  >
+                    <span className="hidden sm:inline">{item.label}</span>
                   </AppLink>
                 </li>
               ))}
               <li>
                 <AppLink
                   href={APP_ROUTES.myPage}
+                  aria-label="マイページ"
                   variant="headerAction"
                   icon="person"
                 >
-                  マイページ
+                  <span className="hidden sm:inline">マイページ</span>
                 </AppLink>
               </li>
             </ul>

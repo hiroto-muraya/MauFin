@@ -125,6 +125,30 @@ test("ヘッダーの導線すべてにアイコンが並ぶ", async ({ page }) 
   }
 });
 
+test("スマホ表示ではヘッダーの導線をアイコンだけにして画面内へ収める", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(APP_ROUTES.home);
+
+  const navigation = page.getByRole("navigation", {
+    name: "メインナビゲーション",
+  });
+
+  for (const label of ["山を探す", "登山計画", "マイページ"]) {
+    const link = navigation.getByRole("link", { name: label });
+    await expect(link.getByText(label)).toBeHidden();
+    await expect(link.locator("svg")).toBeVisible();
+  }
+
+  const headerBox = await page.locator("header").boundingBox();
+  expect(headerBox).not.toBeNull();
+  if (headerBox !== null) {
+    expect(headerBox.x).toBeGreaterThanOrEqual(0);
+    expect(headerBox.x + headerBox.width).toBeLessThanOrEqual(320);
+  }
+});
+
 test("トップ画面の導線にアイコンと矢印が並ぶ", async ({ page }) => {
   await page.goto(APP_ROUTES.home);
 
