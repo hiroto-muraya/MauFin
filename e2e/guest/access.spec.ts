@@ -31,12 +31,40 @@ test("退避先のURLに検索条件を持ち越さない", async ({ page }) => 
   expect(new URL(page.url()).search).toBe("");
 });
 
-test("ログイン画面と新規登録画面は未ログインでも開ける", async ({ page }) => {
+// 新規登録の導線は SIGNUP_ENABLED=true のときだけ表示される(src/config/features.ts)。
+const signUpEnabled = process.env.SIGNUP_ENABLED === "true";
+
+test("ログイン画面は未ログインでも開ける", async ({ page }) => {
   await page.goto(APP_ROUTES.login);
+
   await expect(page.getByRole("heading", { name: "ログイン" })).toBeVisible();
+});
 
-  await page.getByRole("link", { name: "新規登録" }).click();
+test.describe("新規登録が有効な環境", () => {
+  test.skip(!signUpEnabled, "SIGNUP_ENABLED=true のときだけ実行する");
 
-  await expect(page).toHaveURL(APP_ROUTES.signUp);
-  await expect(page.getByRole("heading", { name: "新規登録" })).toBeVisible();
+  test("ログイン画面から新規登録画面へ移動できる", async ({ page }) => {
+    await page.goto(APP_ROUTES.login);
+
+    await page.getByRole("link", { name: "新規登録" }).click();
+
+    await expect(page).toHaveURL(APP_ROUTES.signUp);
+    await expect(page.getByRole("heading", { name: "新規登録" })).toBeVisible();
+  });
+});
+
+test.describe("新規登録が無効な環境", () => {
+  test.skip(signUpEnabled, "SIGNUP_ENABLED=true のときは実行しない");
+
+  test("ログイン画面に新規登録のリンクが出ない", async ({ page }) => {
+    await page.goto(APP_ROUTES.login);
+
+    await expect(page.getByRole("link", { name: "新規登録" })).toHaveCount(0);
+  });
+
+  test("新規登録画面を直接開いてもログイン画面へ戻される", async ({ page }) => {
+    await page.goto(APP_ROUTES.signUp);
+
+    await expect(page).toHaveURL(APP_ROUTES.login);
+  });
 });
