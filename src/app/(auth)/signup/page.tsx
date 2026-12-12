@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { SignUpForm } from "@/components/forms/SignUpForm";
 import { AppLink } from "@/components/ui/AppLink";
+import { isSignUpEnabled } from "@/config/features";
 import { APP_ROUTES } from "@/config/navigation";
 
 export const metadata: Metadata = {
@@ -8,7 +10,14 @@ export const metadata: Metadata = {
   description: "MauFinのアカウントを新規に作成します",
 };
 
+// 環境変数をリクエスト時に評価するため、ビルド時の静的化を避ける。
+export const dynamic = "force-dynamic";
+
 export default function SignUpPage() {
+  if (!isSignUpEnabled()) {
+    redirect(APP_ROUTES.login);
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
