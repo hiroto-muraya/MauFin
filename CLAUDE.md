@@ -80,6 +80,7 @@ Next.js (App Router) + Supabase + Tailwind CSS のアプリケーション。パ
 - `mountains` はRLSなしの公開マスタ(シードデータ10件を投入済み。難易度・標高・日帰り可否のバリエーションあり)
 - Storage: 公開バケット `climb-record-photos`。パスは `{user_id}/{uuid}.{ext}`、本人のみアップロード可・誰でも閲覧可
 - スキーマ変更が必要になったら、SQL をユーザーに提示して確認を取る(ユーザーが Supabase の SQL Editor で実行する)
+- 無料プランの一時停止対策: `.github/workflows/supabase-keepalive.yml` が毎日1回 `mountains` を1行だけ読む。GitHub の Secrets に `SUPABASE_URL` と `SUPABASE_PUBLISHABLE_KEY` が必要(未設定だとジョブが失敗してメールが届く)
 
 ## 6. 実装済みAPI
 
