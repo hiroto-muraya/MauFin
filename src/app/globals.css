@@ -1,11 +1,373 @@
 @import "tailwindcss";
 
-:root {
-  --color-brand: #00710f;
+@theme inline {
+  --color-brand: var(--theme-color-brand);
+  --color-home-canvas: var(--theme-color-home-canvas);
+  --color-content-inverse: var(--theme-color-content-inverse);
+  --color-action-primary: var(--theme-color-action-primary);
+  --color-action-primary-hover: var(--theme-color-action-primary-hover);
+  --color-surface-inverse: var(--theme-color-surface-inverse);
+  --color-surface-field: var(--theme-color-surface-field);
+  --color-feedback-danger: var(--theme-color-feedback-danger);
+  --color-feedback-success: var(--theme-color-feedback-success);
+  --color-scrim: var(--theme-color-scrim);
+
+  --border-width-hairline: 0.5px;
+  --border-width-ui: 1px;
+  --outline-width-focus: 2px;
+
+  --animate-sky-reveal: reveal 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-mountain-reveal: reveal 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.12s
+    both;
+  --animate-brand-in: brand-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+
+  /* 写真が読み込めたときの現れ方。ぼかしと拡大が解けながら、焦点が合うように見せる。 */
+  --ease-photo-reveal: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-photo-placeholder-in: photo-placeholder-in 0.4s ease-out both;
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      scale: 1.04;
+    }
+
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  @keyframes photo-placeholder-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes brand-in {
+    from {
+      opacity: 0;
+      translate: -50% calc(-50% + 0.6rem);
+    }
+
+    to {
+      opacity: 1;
+      translate: -50% -50%;
+    }
+  }
 }
 
-html,
-body {
-  min-height: 100%;
-  background-color: var(--color-brand);
+@utility border-hairline {
+  border-width: var(--border-width-hairline);
+}
+
+@utility border-ui {
+  border-width: var(--border-width-ui);
+}
+
+@utility outline-focus {
+  outline-width: var(--outline-width-focus);
+}
+
+/*
+ * アイコンの2層。色はテーマ変数を参照するため、svg要素に
+ * --theme-icon-color-* を上書きすればその場だけ配色を変えられる。
+ */
+@utility icon-face-main {
+  fill: var(--theme-icon-color-main);
+  fill-opacity: var(--theme-icon-fill-opacity);
+}
+
+@utility icon-face-sub {
+  fill: var(--theme-icon-color-sub);
+  fill-opacity: var(--theme-icon-fill-opacity);
+}
+
+/* 輪郭。角の尖りが小さい表示サイズで刺さって見えないよう丸めておく。 */
+@utility icon-edge {
+  stroke: var(--theme-icon-color-main);
+  stroke-width: var(--theme-icon-stroke-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/*
+ * アイコンのホバー時の動き。
+ *
+ * 押せる要素にreact-ariaが付ける data-hovered / data-pressed / data-focus-visible
+ * を親として拾うため、アイコン側は「どう動くか」だけを持てばよい。
+ * キーボード操作でも同じ反応が返るよう、focus-visible も同じ扱いにする。
+ */
+.icon-root {
+  transition:
+    scale var(--theme-icon-motion-duration) var(--theme-icon-motion-ease),
+    rotate var(--theme-icon-motion-duration) var(--theme-icon-motion-ease),
+    translate var(--theme-icon-motion-duration) var(--theme-icon-motion-ease);
+}
+
+/*
+ * 形の変形はviewBoxを基準にする。
+ * 既定の fill-box では形ごとに原点が変わり、重ねた2色がばらばらに動いてしまう。
+ */
+.icon-shape {
+  transform-box: view-box;
+  transform-origin: center;
+  transition:
+    translate var(--theme-icon-motion-duration) var(--theme-icon-motion-ease),
+    fill-opacity var(--theme-icon-motion-duration) var(--theme-icon-motion-ease);
+}
+
+/* 全アイコン共通の反応。2色の重なりが濃くなり、少しだけ手前に出る。 */
+:is([data-hovered], [data-pressed], [data-focus-visible]) .icon-root {
+  scale: var(--theme-icon-hover-scale);
+}
+
+:is([data-hovered], [data-pressed], [data-focus-visible]) .icon-face-sub {
+  fill-opacity: var(--theme-icon-fill-opacity-hover);
+}
+
+/* 進む向きを持つアイコン。矢じりだけが先へ伸び、軸は残る。 */
+:is([data-hovered], [data-pressed], [data-focus-visible])
+  .icon-motion-forward
+  .icon-face-sub {
+  translate: var(--theme-icon-motion-shift) 0;
+}
+
+:is([data-hovered], [data-pressed], [data-focus-visible]) .icon-motion-forward {
+  translate: 2px 0;
+}
+
+/* 戻る向きを持つアイコン。forwardと左右が逆になる。 */
+:is([data-hovered], [data-pressed], [data-focus-visible])
+  .icon-motion-back
+  .icon-face-sub {
+  translate: calc(var(--theme-icon-motion-shift) * -1) 0;
+}
+
+:is([data-hovered], [data-pressed], [data-focus-visible]) .icon-motion-back {
+  translate: -2px 0;
+}
+
+/* 下に開くことを示すアイコン。 */
+:is([data-hovered], [data-pressed], [data-focus-visible])
+  .icon-motion-down
+  .icon-face-sub {
+  translate: 0 var(--theme-icon-motion-shift);
+}
+
+/* 星だけは回して、評価の手触りを出す。 */
+:is([data-hovered], [data-pressed], [data-focus-visible]) .icon-motion-spin {
+  rotate: 18deg;
+}
+
+/*
+ * 動きを減らす設定では、位置と角度を変えない。
+ * 色の濃さは動きではないため残し、反応が無くなってしまわないようにする。
+ */
+@media (prefers-reduced-motion: reduce) {
+  .icon-root,
+  .icon-shape {
+    transition: none;
+  }
+
+  :is([data-hovered], [data-pressed], [data-focus-visible]) .icon-root {
+    scale: none;
+    rotate: none;
+    translate: none;
+  }
+
+  :is([data-hovered], [data-pressed], [data-focus-visible]) .icon-shape {
+    translate: none;
+  }
+}
+
+/*
+ * ページ遷移（View Transitions）。
+ *
+ * 出ていく本文は速く、入ってくる本文はそれより遅く、出ていき終わってから始める。
+ * 古い本文が新しい本文と注意を奪い合わず、新しい本文を見届ける間ができる。
+ * 種類のクラス名は src/config/transitions.ts の PAGE_TRANSITION と揃える。
+ */
+:root {
+  --page-transition-exit: 150ms;
+  --page-transition-enter: 240ms;
+  --page-transition-slide: 380ms;
+  --page-transition-slide-offset: 48px;
+  --page-transition-rise-offset: 12px;
+  --page-transition-morph: 420ms;
+  --page-transition-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* ホームの山が右端のあしらいへ退く（戻るときは広がる）時間。本文の切り替えより長く取り、余韻を残す。 */
+  --home-mountain-transition: 900ms;
+  /* ホームの空が消える（戻るときは現れる）時間。山が退き切る前に消し、山だけが残るように見せる。 */
+  --home-sky-transition: 500ms;
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes page-slide-x {
+  from {
+    translate: var(--slide-offset) 0;
+  }
+
+  to {
+    translate: 0 0;
+  }
+}
+
+@keyframes page-rise {
+  from {
+    translate: 0 var(--page-transition-rise-offset);
+  }
+
+  to {
+    translate: 0 0;
+  }
+}
+
+/* 階層を奥へ進む。古い本文は左へ抜け、新しい本文が右から入る。 */
+::view-transition-old(.nav-forward) {
+  --slide-offset: calc(var(--page-transition-slide-offset) * -1);
+  animation:
+    var(--page-transition-exit) ease-in both page-fade-in reverse,
+    var(--page-transition-slide) var(--page-transition-ease) both page-slide-x
+    reverse;
+}
+
+::view-transition-new(.nav-forward) {
+  --slide-offset: var(--page-transition-slide-offset);
+  animation:
+    var(--page-transition-enter) ease-out var(--page-transition-exit) both
+    page-fade-in,
+    var(--page-transition-slide) var(--page-transition-ease) both page-slide-x;
+}
+
+/* 階層を手前へ戻る。nav-forward と左右が逆になる。 */
+::view-transition-old(.nav-back) {
+  --slide-offset: var(--page-transition-slide-offset);
+  animation:
+    var(--page-transition-exit) ease-in both page-fade-in reverse,
+    var(--page-transition-slide) var(--page-transition-ease) both page-slide-x
+    reverse;
+}
+
+::view-transition-new(.nav-back) {
+  --slide-offset: calc(var(--page-transition-slide-offset) * -1);
+  animation:
+    var(--page-transition-enter) ease-out var(--page-transition-exit) both
+    page-fade-in,
+    var(--page-transition-slide) var(--page-transition-ease) both page-slide-x;
+}
+
+/* 向きを持たない遷移。新しい本文が少しだけ浮き上がって現れる。 */
+::view-transition-old(.page-fade) {
+  animation: var(--page-transition-exit) ease-in both page-fade-in reverse;
+}
+
+::view-transition-new(.page-fade) {
+  animation:
+    var(--page-transition-enter) ease-out var(--page-transition-exit) both
+    page-fade-in,
+    var(--page-transition-slide) var(--page-transition-ease) both page-rise;
+}
+
+/*
+ * 画面をまたいで移る山名。大きさと位置の補間の粗さを、途中のわずかなぼかしで隠す。
+ */
+::view-transition-group(.morph) {
+  animation-duration: var(--page-transition-morph);
+  animation-timing-function: var(--page-transition-ease);
+}
+
+::view-transition-image-pair(.morph) {
+  animation-name: page-morph-blur;
+}
+
+@keyframes page-morph-blur {
+  30% {
+    filter: blur(2px);
+  }
+}
+
+/* 読み込み中の骨組みは、本文へ道を譲るように沈みながら消える。 */
+::view-transition-old(.skeleton-exit) {
+  animation:
+    var(--page-transition-exit) ease-in both page-fade-in reverse,
+    var(--page-transition-exit) ease-in both page-rise reverse;
+}
+
+/*
+ * ホームの山と空（HOME_MOUNTAIN_TRANSITION_NAME / HOME_SKY_TRANSITION_NAME）。
+ *
+ * 重なり順は 空 < 山 < 本文 < ヘッダー。遷移後の画面でも山のあしらいは本文の後ろにあるため、
+ * 遷移の間も本文の後ろを通らせる。途中で前後が入れ替わると、終わった瞬間に山が本文の裏へ跳ぶ。
+ */
+::view-transition-group(home-sky) {
+  z-index: 1;
+}
+
+::view-transition-old(home-sky),
+::view-transition-new(home-sky) {
+  animation-duration: var(--home-sky-transition);
+  animation-timing-function: ease-out;
+}
+
+::view-transition-group(home-mountain) {
+  z-index: 2;
+  animation-duration: var(--home-mountain-transition);
+  animation-timing-function: var(--page-transition-ease);
+}
+
+::view-transition-group(.nav-forward),
+::view-transition-group(.nav-back),
+::view-transition-group(.page-fade),
+::view-transition-group(.skeleton-exit) {
+  z-index: 3;
+}
+
+::view-transition-group(.morph) {
+  z-index: 4;
+}
+
+/*
+ * 共通ヘッダーは動かさない。本文だけが動いたことが分かるよう、位置の手掛かりとして残す。
+ * 古い側を消しておかないと、新旧のヘッダーが一瞬重なって見える。
+ */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/*
+ * 動きを減らす設定では、移動量を0にしてクロスフェードだけを残す。
+ * 何も起きないと切り替わったことに気付きにくいため、透明度の変化は残す。
+ * 山名の移動は位置が大きく動くため、補間せずに切り替える。
+ */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --page-transition-slide-offset: 0px;
+    --page-transition-rise-offset: 0px;
+    --page-transition-morph: 0s;
+    --home-mountain-transition: 0s;
+  }
 }

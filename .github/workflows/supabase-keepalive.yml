@@ -1,0 +1,47 @@
+name: supabase-keepalive
+
+# Supabase の無料プランは、一定期間アクセスがないとプロジェクトが一時停止される。
+# 毎日1回、公開マスタ(mountains)を1行だけ読み、アクセスがある状態を保つ。
+#
+# 必要な設定: GitHub の Settings > Secrets and variables > Actions に、次の2つを登録する。
+#   SUPABASE_URL              https://xxxx.supabase.co (末尾に /rest/v1/ を付けない)
+#   SUPABASE_PUBLISHABLE_KEY  Supabase の publishable key
+#
+# 失敗すると、GitHub からメールで通知される。手動で試すには、Actions 画面から Run workflow を押す。
+
+on:
+  schedule:
+    # 毎日 09:17(日本時間)。毎時0分は混み合うため、ずらしている。
+    - cron: "17 0 * * *"
+  workflow_dispatch:
+
+# このジョブはリポジトリを読む必要がない。権限を持たせない。
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Supabase へアクセスする
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${SUPABASE_URL}" ] || [ -z "${SUPABASE_PUBLISHABLE_KEY}" ]; then
+            echo "::error::SUPABASE_URL と SUPABASE_PUBLISHABLE_KEY の Secrets が未設定です"
+            exit 1
+          fi
+
+          status=$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' \
+            "${SUPABASE_URL%/}/rest/v1/mountains?select=id&limit=1" \
+            -H "apikey: ${SUPABASE_PUBLISHABLE_KEY}")
+
+          echo "HTTP ${status}"
+
+          if [ "${status}" != "200" ]; then
+            echo "::error::Supabase への応答が想定外です(HTTP ${status})"
+            exit 1
+          fi
