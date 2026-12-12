@@ -7,67 +7,18 @@ import {
   PUBLIC_ROUTE_PREFIXES,
 } from "@/config/navigation";
 import { SUPABASE_CONFIG } from "@/config/supabase";
-import { timingSafeEqual } from "node:crypto";
-
-function safeCompare(a: string, b: string): boolean {
-  const aBuffer = Buffer.from(a);
-  const bBuffer = Buffer.from(b);
-
-  return (
-    aBuffer.length === bBuffer.length &&
-    timingSafeEqual(aBuffer, bBuffer)
-  );
-}
+import { checkBasicAuth } from "@/lib/auth/basicAuth";
 
 /**
  * 全リクエストの前段でSupabaseのアクセストークンを更新し、認証状態に応じて遷移先を振り分ける。
  * Server Component は Cookie を書き込めないため、トークンの更新はここでのみ行う。
  */
 export async function proxy(request: NextRequest) {
-
-      // Basic認証
-      // Basic認証消す場合、netlifyの環境変数(SECRETS_SCAN_ENABLED)を削除する必要有り
-      const expectedUser = process.env.BASIC_AUTH_USER;
-      const expectedPassword = process.env.BASIC_AUTH_SECRET_KEY;
-
-      // 環境変数の設定漏れがあればアクセスを許可しない
-      if (!expectedUser || !expectedPassword) {
-        return new NextResponse("Basic authentication is not configured", {
-          status: 500,
-          headers: { "Cache-Control": "no-store" },
-        });
-      }
-
-      const authorization = request.headers.get("authorization");
-      let isBasicAuthenticated = false;
-
-      if (authorization?.startsWith("Basic ")) {
-        const decoded = Buffer.from(
-          authorization.slice("Basic ".length),
-          "base64",
-        ).toString("utf8");
-
-        const separator = decoded.indexOf(":");
-
-        if (separator !== -1) {
-          const user = decoded.slice(0, separator);
-          const password = decoded.slice(separator + 1);
-
-          isBasicAuthenticated =
-            safeCompare(user, expectedUser) &&
-            safeCompare(password, expectedPassword);
-        }
-      }
-
-      if (!isBasicAuthenticated) {
-        return new NextResponse("Authentication required", {
-          status: 401,
-          headers: {
-            "WWW-Authenticate": 'Basic realm="MauFin", charset="UTF-8"',
-            "Cache-Control": "no-store",
-          },
-        });
-      }
+  // Basic認証(BASIC_AUTH_DISABLED=true の環境では何もしない)
+  const basicAuthResponse = checkBasicAuth(request, process.env);
+  if (basicAuthResponse) {
+    return basicAuthResponse;
+  }
 
   let response = NextResponse.next({ request });
 
