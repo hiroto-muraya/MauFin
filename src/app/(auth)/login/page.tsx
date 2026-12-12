@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { LoginForm } from "@/components/forms/LoginForm";
 import { AppAlert } from "@/components/ui/AppAlert";
 import { AppLink } from "@/components/ui/AppLink";
+import { isSignUpEnabled } from "@/config/features";
 import { APP_ROUTES } from "@/config/navigation";
 import { toLoginNotice } from "@/lib/auth/messages";
 
@@ -31,16 +32,18 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
       <LoginForm />
 
-      <p className="text-sm text-content-inverse/80">
-        アカウントをお持ちでない場合は{" "}
-        <AppLink
-          href={APP_ROUTES.signUp}
-          icon="userAdd"
-          className="font-bold text-content-inverse underline underline-offset-4 data-[hovered]:text-content-inverse/80"
-        >
-          新規登録
-        </AppLink>
-      </p>
+      {isSignUpEnabled() ? (
+        <p className="text-sm text-content-inverse/80">
+          アカウントをお持ちでない場合は{" "}
+          <AppLink
+            href={APP_ROUTES.signUp}
+            icon="userAdd"
+            className="font-bold text-content-inverse underline underline-offset-4 data-[hovered]:text-content-inverse/80"
+          >
+            新規登録
+          </AppLink>
+        </p>
+      ) : null}
     </div>
   );
 }
