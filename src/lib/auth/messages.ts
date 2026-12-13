@@ -71,6 +71,18 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
     "確認リンクの有効期限が切れています。お手数ですが再度お試しください。",
 };
 
+/**
+ * 招待コードが違うとき、Before User Created フックが返すエラーメッセージに含める目印。
+ * SQL側(public.hook_require_invite_code)の message と揃える。
+ */
+export const INVALID_INVITE_CODE_MARKER = "invalid_invite_code";
+
+export const INVALID_INVITE_CODE_MESSAGE = "招待コードが正しくありません";
+
+export function isInvalidInviteCodeError(error: AuthError): boolean {
+  return error.message.includes(INVALID_INVITE_CODE_MARKER);
+}
+
 export function toAuthErrorMessage(error: AuthError): string {
   if (error.code === undefined) {
     return GENERIC_AUTH_ERROR_MESSAGE;

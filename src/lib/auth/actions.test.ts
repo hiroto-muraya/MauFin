@@ -145,6 +145,7 @@ describe("signUpAction", () => {
     password: "password123",
     passwordConfirmation: "password123",
     userName: "yamano",
+    inviteCode: "TOZANBU",
   };
 
   it("入力に不備があればSupabaseを呼ばない", async () => {
@@ -155,6 +156,7 @@ describe("signUpAction", () => {
         password: "short",
         passwordConfirmation: "mismatch",
         userName: "",
+        inviteCode: "",
       }),
     );
 
@@ -163,9 +165,10 @@ describe("signUpAction", () => {
     expect(state.fieldErrors[SIGN_UP_FIELD.password]).toBeTruthy();
     expect(state.fieldErrors[SIGN_UP_FIELD.passwordConfirmation]).toBeTruthy();
     expect(state.fieldErrors[SIGN_UP_FIELD.userName]).toBeTruthy();
+    expect(state.fieldErrors[SIGN_UP_FIELD.inviteCode]).toBeTruthy();
   });
 
-  it("ユーザIDをprofilesへ連携するメタデータとして送る", async () => {
+  it("ユーザIDと招待コードをメタデータとして送る", async () => {
     await expect(
       signUpAction(SIGN_UP_INITIAL_STATE, formData(validInput)),
     ).rejects.toThrow("NEXT_REDIRECT:");
@@ -173,8 +176,41 @@ describe("signUpAction", () => {
     expect(signUp).toHaveBeenCalledWith({
       email: "you@example.com",
       password: "password123",
-      options: { data: { user_name: "yamano" } },
+      options: { data: { user_name: "yamano", invite_code: "TOZANBU" } },
     });
+  });
+
+  it("招待コードの前後の空白を取り除いて送る", async () => {
+    await expect(
+      signUpAction(
+        SIGN_UP_INITIAL_STATE,
+        formData({ ...validInput, inviteCode: "  TOZANBU  " }),
+      ),
+    ).rejects.toThrow("NEXT_REDIRECT:");
+
+    expect(signUp).toHaveBeenCalledWith(
+      expect.objectContaining({
+        options: { data: { user_name: "yamano", invite_code: "TOZANBU" } },
+      }),
+    );
+  });
+
+  it("招待コードが違うときは招待コード欄のエラーとして返す", async () => {
+    signUp.mockResolvedValue({
+      data: { session: null },
+      error: new AuthError("invalid_invite_code", 422, "unexpected_failure"),
+    });
+
+    const state = await signUpAction(
+      SIGN_UP_INITIAL_STATE,
+      formData({ ...validInput, inviteCode: "WRONG" }),
+    );
+
+    expect(state.formError).toBeNull();
+    expect(state.fieldErrors).toEqual({
+      [SIGN_UP_FIELD.inviteCode]: "招待コードが正しくありません",
+    });
+    expect(state.values.inviteCode).toBe("WRONG");
   });
 
   it("メール確認が必要なら確認を促す通知つきでログイン画面へ送る", async () => {
@@ -220,6 +256,7 @@ describe("signUpAction", () => {
     expect(state.values).toEqual({
       email: "you@example.com",
       userName: "yamano",
+      inviteCode: "TOZANBU",
     });
   });
 });

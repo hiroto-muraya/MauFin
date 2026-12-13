@@ -5,6 +5,7 @@
 export const PASSWORD_MIN_LENGTH = 8;
 export const USER_NAME_MAX_LENGTH = 30;
 export const EMAIL_MAX_LENGTH = 254;
+export const INVITE_CODE_MAX_LENGTH = 64;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -54,6 +55,20 @@ export function validateUserName(userName: string): string | null {
   }
   if (userName.length > USER_NAME_MAX_LENGTH) {
     return `ユーザIDは${USER_NAME_MAX_LENGTH}文字以内で入力してください`;
+  }
+  return null;
+}
+
+/**
+ * 招待コードの形式チェック。正しいコードかどうかはSupabaseの
+ * Before User Created フック(public.hook_require_invite_code)が判定する。
+ */
+export function validateInviteCode(inviteCode: string): string | null {
+  if (inviteCode.length === 0) {
+    return "招待コードを入力してください";
+  }
+  if (inviteCode.length > INVITE_CODE_MAX_LENGTH) {
+    return `招待コードは${INVITE_CODE_MAX_LENGTH}文字以内で入力してください`;
   }
   return null;
 }
