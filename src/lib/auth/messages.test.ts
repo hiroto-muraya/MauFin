@@ -1,6 +1,8 @@
 import { AuthError } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 import {
+  INVALID_INVITE_CODE_MARKER,
+  isInvalidInviteCodeError,
   LOGIN_STATUS,
   toAuthErrorMessage,
   toLoginNotice,
@@ -99,5 +101,32 @@ describe("toSignInErrorMessage", () => {
   it("レート制限は専用の文言を出す", () => {
     const error = new AuthError("Too many", 429, "over_request_rate_limit");
     expect(toSignInErrorMessage(error)).toContain("リクエストが多すぎます");
+  });
+});
+
+describe("isInvalidInviteCodeError", () => {
+  it("フックが返す目印を含むエラーを招待コード違いと判定する", () => {
+    expect(
+      isInvalidInviteCodeError(
+        new AuthError(
+          `${INVALID_INVITE_CODE_MARKER}`,
+          422,
+          "unexpected_failure",
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      isInvalidInviteCodeError(
+        new AuthError(`Hook rejected: ${INVALID_INVITE_CODE_MARKER}`, 400),
+      ),
+    ).toBe(true);
+  });
+
+  it("ほかのエラーは対象にしない", () => {
+    expect(
+      isInvalidInviteCodeError(
+        new AuthError("Email exists", 400, "email_exists"),
+      ),
+    ).toBe(false);
   });
 });

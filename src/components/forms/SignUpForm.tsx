@@ -8,6 +8,7 @@ import { AppTextField } from "@/components/ui/AppTextField";
 import { signUpAction } from "@/lib/auth/actions";
 import { SIGN_UP_FIELD, SIGN_UP_INITIAL_STATE } from "@/lib/auth/formState";
 import {
+  INVITE_CODE_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   USER_NAME_MAX_LENGTH,
 } from "@/lib/auth/validation";
@@ -63,6 +64,16 @@ export function SignUpForm() {
         type="password"
         isRequired
         autoComplete="new-password"
+      />
+
+      <AppTextField
+        name={SIGN_UP_FIELD.inviteCode}
+        label="招待コード"
+        isRequired
+        defaultValue={state.values.inviteCode}
+        autoComplete="off"
+        maxLength={INVITE_CODE_MAX_LENGTH}
+        description="招待を受けた方のみ登録できます"
       />
 
       <AppButton

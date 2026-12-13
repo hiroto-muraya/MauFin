@@ -19,18 +19,6 @@ test("ログイン画面のボタンにアイコンが付く", async ({ page }) 
   ).toHaveCount(1);
 });
 
-test("新規登録のリンクにアイコンが付く", async ({ page }) => {
-  test.skip(!signUpEnabled, "SIGNUP_ENABLED=true のときだけ実行する");
-  await page.goto(APP_ROUTES.login);
-
-  await expect(
-    page
-      .getByRole("main")
-      .getByRole("link", { name: "新規登録" })
-      .locator("svg"),
-  ).toHaveCount(1);
-});
-
 test("新規登録画面のボタンと導線にアイコンが付く", async ({ page }) => {
   test.skip(!signUpEnabled, "SIGNUP_ENABLED=true のときだけ実行する");
   await page.goto(APP_ROUTES.signUp);

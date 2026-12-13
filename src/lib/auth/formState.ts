@@ -12,6 +12,7 @@ export const SIGN_UP_FIELD = {
   password: "password",
   passwordConfirmation: "passwordConfirmation",
   userName: "userName",
+  inviteCode: "inviteCode",
 } as const;
 
 /** input名 -> エラーメッセージ。`Form` の `validationErrors` にそのまま渡す。 */
@@ -28,7 +29,7 @@ export type SignInFormState = FormStateBase & {
 };
 
 export type SignUpFormState = FormStateBase & {
-  values: { email: string; userName: string };
+  values: { email: string; userName: string; inviteCode: string };
 };
 
 export const SIGN_IN_INITIAL_STATE: SignInFormState = {
@@ -40,5 +41,5 @@ export const SIGN_IN_INITIAL_STATE: SignInFormState = {
 export const SIGN_UP_INITIAL_STATE: SignUpFormState = {
   formError: null,
   fieldErrors: {},
-  values: { email: "", userName: "" },
+  values: { email: "", userName: "", inviteCode: "" },
 };
