@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   EMAIL_MAX_LENGTH,
+  INVITE_CODE_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   USER_NAME_MAX_LENGTH,
   validateEmail,
+  validateInviteCode,
   validatePassword,
   validatePasswordConfirmation,
   validateUserName,
@@ -85,5 +87,22 @@ describe("validateUserName", () => {
     expect(validateUserName("a".repeat(USER_NAME_MAX_LENGTH + 1))).toBe(
       `ユーザIDは${USER_NAME_MAX_LENGTH}文字以内で入力してください`,
     );
+  });
+});
+
+describe("validateInviteCode", () => {
+  it("空ならエラー", () => {
+    expect(validateInviteCode("")).toBe("招待コードを入力してください");
+  });
+
+  it("上限ちょうどは許可し、超えるとエラー", () => {
+    expect(validateInviteCode("A".repeat(INVITE_CODE_MAX_LENGTH))).toBeNull();
+    expect(validateInviteCode("A".repeat(INVITE_CODE_MAX_LENGTH + 1))).toBe(
+      `招待コードは${INVITE_CODE_MAX_LENGTH}文字以内で入力してください`,
+    );
+  });
+
+  it("形式が正しければnull(正誤はSupabase側で判定する)", () => {
+    expect(validateInviteCode("TOZANBU")).toBeNull();
   });
 });

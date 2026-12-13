@@ -43,18 +43,42 @@ test("ログイン画面は未ログインでも開ける", async ({ page }) => 
 test.describe("新規登録が有効な環境", () => {
   test.skip(!signUpEnabled, "SIGNUP_ENABLED=true のときだけ実行する");
 
-  test("ログイン画面から新規登録画面へ移動できる", async ({ page }) => {
+  test("ログイン画面に新規登録のリンクは出ない", async ({ page }) => {
     await page.goto(APP_ROUTES.login);
 
-    await page.getByRole("link", { name: "新規登録" }).click();
+    await expect(page.getByRole("link", { name: "新規登録" })).toHaveCount(0);
+  });
+
+  test("ロゴを5回続けてタップすると新規登録画面へ進む", async ({ page }) => {
+    await page.goto(APP_ROUTES.login);
+    const logo = page.getByRole("link", { name: "MauFin ホーム" });
+
+    for (let i = 0; i < 4; i += 1) {
+      await logo.click();
+    }
+    await expect(page).toHaveURL(APP_ROUTES.login);
+
+    await logo.click();
 
     await expect(page).toHaveURL(APP_ROUTES.signUp);
     await expect(page.getByRole("heading", { name: "新規登録" })).toBeVisible();
+    await expect(page.getByLabel("招待コード")).toBeVisible();
   });
 });
 
 test.describe("新規登録が無効な環境", () => {
   test.skip(signUpEnabled, "SIGNUP_ENABLED=true のときは実行しない");
+
+  test("ロゴを何回タップしても新規登録画面へ進まない", async ({ page }) => {
+    await page.goto(APP_ROUTES.login);
+    const logo = page.getByRole("link", { name: "MauFin ホーム" });
+
+    for (let i = 0; i < 6; i += 1) {
+      await logo.click();
+    }
+
+    await expect(page).toHaveURL(APP_ROUTES.login);
+  });
 
   test("ログイン画面に新規登録のリンクが出ない", async ({ page }) => {
     await page.goto(APP_ROUTES.login);

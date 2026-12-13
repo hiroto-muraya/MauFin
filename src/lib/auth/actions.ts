@@ -10,12 +10,15 @@ import {
   type SignUpFormState,
 } from "@/lib/auth/formState";
 import {
+  INVALID_INVITE_CODE_MESSAGE,
+  isInvalidInviteCodeError,
   LOGIN_STATUS,
   toAuthErrorMessage,
   toSignInErrorMessage,
 } from "@/lib/auth/messages";
 import {
   validateEmail,
+  validateInviteCode,
   validatePassword,
   validatePasswordConfirmation,
   validateUserName,
@@ -76,7 +79,8 @@ export async function signUpAction(
     SIGN_UP_FIELD.passwordConfirmation,
   );
   const userName = readField(formData, SIGN_UP_FIELD.userName).trim();
-  const values = { email, userName };
+  const inviteCode = readField(formData, SIGN_UP_FIELD.inviteCode).trim();
+  const values = { email, userName, inviteCode };
 
   const fieldErrors: FieldErrors = {};
   const emailError = validateEmail(email);
@@ -98,19 +102,33 @@ export async function signUpAction(
   if (userNameError !== null) {
     fieldErrors[SIGN_UP_FIELD.userName] = userNameError;
   }
+  const inviteCodeError = validateInviteCode(inviteCode);
+  if (inviteCodeError !== null) {
+    fieldErrors[SIGN_UP_FIELD.inviteCode] = inviteCodeError;
+  }
   if (Object.keys(fieldErrors).length > 0) {
     return { formError: null, fieldErrors, values };
   }
 
   const supabase = await createSupabaseServerClient();
   // user_name は profiles テーブルへ連携される（NOT NULL 制約あり）。
+  // invite_code はSupabaseの Before User Created フックが検査する(違えば登録されない)。
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { user_name: userName } },
+    options: { data: { user_name: userName, invite_code: inviteCode } },
   });
 
   if (error !== null) {
+    if (isInvalidInviteCodeError(error)) {
+      return {
+        formError: null,
+        fieldErrors: {
+          [SIGN_UP_FIELD.inviteCode]: INVALID_INVITE_CODE_MESSAGE,
+        },
+        values,
+      };
+    }
     return { formError: toAuthErrorMessage(error), fieldErrors: {}, values };
   }
 
