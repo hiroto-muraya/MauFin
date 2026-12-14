@@ -14,7 +14,9 @@ export type ClimbRecordPhoto = {
 export type ClimbRecord = {
   id: number;
   user_id: string;
-  /** 仕様書9-1で任意項目のため、未入力ならnull。 */
+  /** 選んだ山。山を選ぶ前に登録した記録と、山の削除後はnull。 */
+  mountain_id: number | null;
+  /** 登録時点の山名。山のデータが変わっても記録の表示は変わらない。 */
   mountain_name: string | null;
   climbed_date: string;
   weather: Weather;
@@ -27,7 +29,8 @@ export type ClimbRecord = {
  * 写真を含むためJSONではなくmultipart/form-dataで送る。キー名はAPIの受け取り方に合わせる。
  */
 export type ClimbRecordRequest = {
-  mountain_name: string | null;
+  /** mountainsテーブルのid。山名と地方はAPIがここから決める。 */
+  mountain_id: number;
   climbed_date: string;
   weather: Weather;
   comment: string | null;

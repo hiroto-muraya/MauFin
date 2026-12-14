@@ -35,6 +35,13 @@ export function validateClimbedDate(
   return null;
 }
 
+/** 登った山を検証する。県で絞った一覧から選ぶため、未選択だけを弾く。 */
+export function validateMountainId(mountainId: string): string | null {
+  return /^\d+$/.test(mountainId)
+    ? null
+    : CLIMB_RECORD_FIELD_MESSAGES.mountainRequired;
+}
+
 /** 天候を検証する。APIは4つの選択肢以外を拒むため、画面側でも同じ範囲に絞る。 */
 export function validateWeather(weather: string): string | null {
   return isWeather(weather)
@@ -72,6 +79,11 @@ export function validateClimbRecordForm(
   today: string,
 ): FieldErrors {
   const fieldErrors: FieldErrors = {};
+
+  const mountainError = validateMountainId(values.mountainId);
+  if (mountainError !== null) {
+    fieldErrors[RECORD_FIELD.mountainId] = mountainError;
+  }
 
   const climbedDateError = validateClimbedDate(values.climbedDate, today);
   if (climbedDateError !== null) {

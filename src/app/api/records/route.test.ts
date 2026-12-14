@@ -11,12 +11,26 @@ const { POST } = await import("@/app/api/records/route");
 const USER = { id: "user-1" };
 const RECORD = { id: 5, user_id: USER.id };
 
-function stubSupabase(user: { id: string } | null = USER) {
+const MOUNTAIN = { id: 7, name: "高尾山" };
+
+function stubSupabase(
+  user: { id: string } | null = USER,
+  mountain: { id: number; name: string } | null = MOUNTAIN,
+) {
   const upload = vi.fn().mockResolvedValue({ error: null });
   const photoInsert = vi.fn();
+  const recordInsert = vi.fn();
 
+  const mountainsBuilder = {
+    select: () => mountainsBuilder,
+    eq: () => mountainsBuilder,
+    maybeSingle: () => Promise.resolve({ data: mountain, error: null }),
+  };
   const recordsBuilder = {
-    insert: () => recordsBuilder,
+    insert: (row: unknown) => {
+      recordInsert(row);
+      return recordsBuilder;
+    },
     select: () => recordsBuilder,
     single: () => Promise.resolve({ data: RECORD, error: null }),
   };
@@ -38,19 +52,24 @@ function stubSupabase(user: { id: string } | null = USER) {
         }),
       }),
     },
-    from: (table: string) =>
-      table === "climb_records" ? recordsBuilder : photosBuilder,
+    from: (table: string) => {
+      if (table === "mountains") return mountainsBuilder;
+      return table === "climb_records" ? recordsBuilder : photosBuilder;
+    },
   });
 
-  return { upload, photoInsert };
+  return { upload, photoInsert, recordInsert };
 }
 
 function photo(name: string, type: string, bytes = 10) {
   return new File([new Uint8Array(bytes)], name, { type });
 }
 
-function post(photos: File[]) {
+function post(photos: File[], mountainId: string | null = "7") {
   const formData = new FormData();
+  if (mountainId !== null) {
+    formData.set("mountain_id", mountainId);
+  }
   formData.set("climbed_date", "2026-12-01");
   formData.set("weather", "晴れ");
   for (const file of photos) {
@@ -168,5 +187,47 @@ describe("POST /api/records の写真の検証", () => {
 
     expect(response.status).toBe(201);
     expect(upload.mock.calls[0][0]).toMatch(/\.heic$/);
+  });
+});
+
+describe("POST /api/records の山の検証", () => {
+  it.each([
+    ["未指定", null],
+    ["空文字", ""],
+    ["数字でない値", "abc"],
+    ["小数", "1.5"],
+  ])("山が%sなら400を返し、アップロードしない", async (_label, value) => {
+    const { upload, recordInsert } = stubSupabase();
+
+    const response = await post([photo("a.jpg", "image/jpeg")], value);
+
+    expect(response.status).toBe(400);
+    expect(upload).not.toHaveBeenCalled();
+    expect(recordInsert).not.toHaveBeenCalled();
+  });
+
+  it("存在しない山なら404を返し、アップロードしない", async () => {
+    const { upload, recordInsert } = stubSupabase(USER, null);
+
+    const response = await post([photo("a.jpg", "image/jpeg")], "999");
+
+    expect(response.status).toBe(404);
+    expect(upload).not.toHaveBeenCalled();
+    expect(recordInsert).not.toHaveBeenCalled();
+  });
+
+  it("山のidと、登録時点の山名を記録に保存する", async () => {
+    const { recordInsert } = stubSupabase();
+
+    const response = await post([photo("a.jpg", "image/jpeg")]);
+
+    expect(response.status).toBe(201);
+    expect(recordInsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        user_id: USER.id,
+        mountain_id: 7,
+        mountain_name: "高尾山",
+      }),
+    );
   });
 });

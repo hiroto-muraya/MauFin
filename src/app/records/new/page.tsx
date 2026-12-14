@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { ClimbRecordForm } from "@/components/records/ClimbRecordForm";
+import { AppAlert } from "@/components/ui/AppAlert";
+import { listMountainOptions } from "@/lib/mountains/listOptions";
 import { todayPlanDate } from "@/lib/plans/date";
 
 export const metadata: Metadata = {
@@ -17,6 +19,7 @@ export const metadata: Metadata = {
  */
 export default async function NewClimbRecordPage() {
   await connection();
+  const mountains = await listMountainOptions();
 
   return (
     <main className="min-h-dvh w-full px-4 pt-24 pb-12 text-content-inverse">
@@ -40,7 +43,16 @@ export default async function NewClimbRecordPage() {
             当日はサーバーで決めてクライアントへ渡す。
             描画のたびに求めると、サーバーとクライアントで日付が食い違うことがある。
           */}
-          <ClimbRecordForm today={todayPlanDate()} />
+          {mountains.ok ? (
+            <ClimbRecordForm
+              today={todayPlanDate()}
+              mountains={mountains.mountains}
+            />
+          ) : (
+            <AppAlert tone="danger">
+              山の一覧を取得できませんでした。時間をおいてお試しください。
+            </AppAlert>
+          )}
         </section>
       </div>
     </main>

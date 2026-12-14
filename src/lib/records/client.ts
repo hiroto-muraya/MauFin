@@ -15,9 +15,7 @@ import type {
 export function toClimbRecordFormData(body: ClimbRecordRequest): FormData {
   const formData = new FormData();
 
-  if (body.mountain_name !== null) {
-    formData.set(RECORD_FIELD.mountainName, body.mountain_name);
-  }
+  formData.set(RECORD_FIELD.mountainId, String(body.mountain_id));
   formData.set(RECORD_FIELD.climbedDate, body.climbed_date);
   formData.set(RECORD_FIELD.weather, body.weather);
   if (body.comment !== null) {

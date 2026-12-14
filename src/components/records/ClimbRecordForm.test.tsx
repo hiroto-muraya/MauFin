@@ -34,7 +34,8 @@ const TODAY = "2020-08-01";
 const CREATED_RECORD: ClimbRecord = {
   id: 1,
   user_id: "00000000-0000-0000-0000-000000000000",
-  mountain_name: null,
+  mountain_id: 1,
+  mountain_name: "高尾山",
   climbed_date: TODAY,
   weather: "晴れ",
   comment: null,
@@ -45,8 +46,26 @@ function photo(name: string, type = "image/jpeg"): File {
   return new File(["x"], name, { type });
 }
 
+const MOUNTAINS = [
+  { id: 3, name: "大山(神奈川)", region: "神奈川県" },
+  { id: 1, name: "高尾山", region: "東京都" },
+  { id: 2, name: "筑波山", region: "茨城県" },
+];
+
 function renderForm() {
-  return render(<ClimbRecordForm today={TODAY} />);
+  return render(<ClimbRecordForm today={TODAY} mountains={MOUNTAINS} />);
+}
+
+/** 県を選んでから、その県の山を選ぶ。 */
+async function selectMountain(
+  user: ReturnType<typeof userEvent.setup>,
+  prefecture: string,
+  name: string,
+) {
+  await user.click(screen.getByRole("button", { name: /都道府県/ }));
+  await user.click(screen.getByRole("option", { name: prefecture }));
+  await user.click(screen.getByRole("button", { name: /登った山/ }));
+  await user.click(screen.getByRole("option", { name }));
 }
 
 function submitButton() {
@@ -62,11 +81,12 @@ function fileInput(container: HTMLElement): HTMLInputElement {
   return input;
 }
 
-/** 送信に通る最低限の入力をする。天候と写真は既定で選ばれていない。 */
+/** 送信に通る最低限の入力をする。山・天候・写真は既定で選ばれていない。 */
 async function fillRequired(
   user: ReturnType<typeof userEvent.setup>,
   container: HTMLElement,
 ) {
+  await selectMountain(user, "東京都", "高尾山");
   await user.click(screen.getByRole("radio", { name: "晴れ" }));
   await user.upload(fileInput(container), photo("summit.jpg"));
 }
@@ -88,7 +108,7 @@ describe("ClimbRecordForm", () => {
   it("仕様書9-1の入力項目を出す", () => {
     renderForm();
 
-    expect(screen.getByLabelText("登った山")).toBeInTheDocument();
+    expect(screen.getByText("登った山")).toBeInTheDocument();
     expect(screen.getByLabelText(/登山日/)).toBeInTheDocument();
     expect(
       screen.getByRole("radiogroup", { name: "天候" }),
@@ -101,7 +121,7 @@ describe("ClimbRecordForm", () => {
     const { container } = renderForm();
 
     for (const field of [
-      RECORD_FIELD.mountainName,
+      RECORD_FIELD.mountainId,
       RECORD_FIELD.climbedDate,
       RECORD_FIELD.weather,
       RECORD_FIELD.comment,
@@ -111,6 +131,61 @@ describe("ClimbRecordForm", () => {
         `${field} が無い`,
       ).not.toBeNull();
     }
+  });
+
+  it("県を選ぶまで、山は選べない", () => {
+    renderForm();
+
+    expect(screen.getByRole("button", { name: /登った山/ })).toBeDisabled();
+  });
+
+  it("県を選ぶと、その県の山だけが選べる", async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    await user.click(screen.getByRole("button", { name: /都道府県/ }));
+    await user.click(screen.getByRole("option", { name: "神奈川県" }));
+    await user.click(screen.getByRole("button", { name: /登った山/ }));
+
+    expect(
+      screen.getAllByRole("option").map((option) => option.textContent),
+    ).toEqual(["大山(神奈川)"]);
+  });
+
+  it("県は山のある県だけを、都道府県の並び順で出す", async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    await user.click(screen.getByRole("button", { name: /都道府県/ }));
+
+    expect(
+      screen.getAllByRole("option").map((option) => option.textContent),
+    ).toEqual(["茨城県", "東京都", "神奈川県"]);
+  });
+
+  it("県を変えたら、選んでいた山は選び直しになる", async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    await selectMountain(user, "東京都", "高尾山");
+    await user.click(screen.getByRole("button", { name: /都道府県/ }));
+    await user.click(screen.getByRole("option", { name: "茨城県" }));
+
+    expect(
+      screen.getByRole("button", { name: /登った山/ }),
+    ).not.toHaveTextContent("高尾山");
+  });
+
+  it("山を選ばずに送ると、APIを呼ばずに止める", async () => {
+    const user = userEvent.setup();
+    const { container } = renderForm();
+
+    await user.click(screen.getByRole("radio", { name: "晴れ" }));
+    await user.upload(fileInput(container), photo("summit.jpg"));
+    await user.click(submitButton());
+
+    // 必須の項目はブラウザの検証が先に止める。文言は検証の規則(validation.test.ts)で確かめる。
+    expect(createClimbRecord).not.toHaveBeenCalled();
   });
 
   it("登山日の初期値は当日で、未来の日付は選べない", () => {
@@ -297,6 +372,7 @@ describe("ClimbRecordForm", () => {
     const user = userEvent.setup();
     renderForm();
 
+    await selectMountain(user, "東京都", "高尾山");
     await user.click(screen.getByRole("radio", { name: "晴れ" }));
     await user.click(submitButton());
 
@@ -310,14 +386,13 @@ describe("ClimbRecordForm", () => {
     const user = userEvent.setup();
     const { container } = renderForm();
 
-    await user.type(screen.getByLabelText("登った山"), "高尾山");
     await user.type(screen.getByLabelText("コメント"), "紅葉がきれい");
     await fillRequired(user, container);
     await user.click(submitButton());
 
     await waitFor(() => {
       expect(createClimbRecord).toHaveBeenCalledWith({
-        mountain_name: "高尾山",
+        mountain_id: 1,
         climbed_date: TODAY,
         weather: "晴れ",
         comment: "紅葉がきれい",
@@ -330,7 +405,6 @@ describe("ClimbRecordForm", () => {
     const user = userEvent.setup();
     const { container } = renderForm();
 
-    await user.type(screen.getByLabelText("登った山"), "高尾山");
     await fillRequired(user, container);
     await user.click(submitButton());
 
@@ -342,7 +416,7 @@ describe("ClimbRecordForm", () => {
     expect(
       screen.getByRole("link", { name: "登山記録一覧を見る" }),
     ).toHaveAttribute("href", myPageTabPath("records"));
-    expect(screen.getByLabelText("登った山")).toHaveValue("");
+    expect(screen.getByRole("button", { name: /登った山/ })).toBeDisabled();
     expect(screen.getByRole("radio", { name: "晴れ" })).not.toBeChecked();
     expect(screen.queryByText("summit.jpg")).not.toBeInTheDocument();
   });
@@ -355,7 +429,6 @@ describe("ClimbRecordForm", () => {
     const user = userEvent.setup();
     const { container } = renderForm();
 
-    await user.type(screen.getByLabelText("登った山"), "高尾山");
     await fillRequired(user, container);
     await user.click(submitButton());
 
@@ -364,7 +437,12 @@ describe("ClimbRecordForm", () => {
         CLIMB_RECORD_MESSAGES.unavailable,
       );
     });
-    expect(screen.getByLabelText("登った山")).toHaveValue("高尾山");
+    expect(screen.getByRole("button", { name: /都道府県/ })).toHaveTextContent(
+      "東京都",
+    );
+    expect(screen.getByRole("button", { name: /登った山/ })).toHaveTextContent(
+      "高尾山",
+    );
     expect(screen.getByRole("radio", { name: "晴れ" })).toBeChecked();
     expect(screen.getByText("summit.jpg")).toBeInTheDocument();
   });

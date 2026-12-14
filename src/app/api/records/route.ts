@@ -1,4 +1,5 @@
 import { PHOTO_MAX_COUNT, PHOTO_MAX_TOTAL_BYTES, photoExtension, totalPhotoBytes } from '@/config/records'
+import { parseSerialId } from '@/lib/id'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'リクエストの形式が不正です' }, { status: 400 })
   }
 
-  const mountainName = formData.get('mountain_name') as string | null
+  const mountainIdRaw = formData.get('mountain_id')
   const climbedDate = formData.get('climbed_date') as string | null
   const weather = formData.get('weather') as string | null
   const comment = formData.get('comment') as string | null
@@ -27,6 +28,11 @@ export async function POST(request: Request) {
     (f): f is File => f instanceof File && f.size > 0
   )
 
+  // 山はmountainsから選ばせる。地方はこの山のregionから決まるため必須にする
+  const mountainId = typeof mountainIdRaw === 'string' ? parseSerialId(mountainIdRaw) : null
+  if (mountainId === null) {
+    return NextResponse.json({ error: '登った山を選択してください' }, { status: 400 })
+  }
   if (!climbedDate) {
     return NextResponse.json({ error: '登山日は必須です' }, { status: 400 })
   }
@@ -46,6 +52,20 @@ export async function POST(request: Request) {
   }
   if (totalPhotoBytes(photos) > PHOTO_MAX_TOTAL_BYTES) {
     return NextResponse.json({ error: `写真の合計サイズは${PHOTO_MAX_TOTAL_BYTES / 1024 / 1024}MB以下にしてください` }, { status: 400 })
+  }
+
+  // 山の存在を確かめ、記録には登録時点の山名を残す(アップロードの前に弾いて、無駄な写真を残さない)
+  const { data: mountain, error: mountainError } = await supabase
+    .from('mountains')
+    .select('id, name')
+    .eq('id', mountainId)
+    .maybeSingle()
+
+  if (mountainError) {
+    return NextResponse.json({ error: mountainError.message }, { status: 500 })
+  }
+  if (!mountain) {
+    return NextResponse.json({ error: '選択した山が見つかりません' }, { status: 404 })
   }
 
   // 写真をSupabase Storageにアップロード
@@ -71,7 +91,8 @@ export async function POST(request: Request) {
     .from('climb_records')
     .insert({
       user_id: user.id,
-      mountain_name: mountainName || null,
+      mountain_id: mountain.id,
+      mountain_name: mountain.name,
       climbed_date: climbedDate,
       weather,
       comment: comment || null,

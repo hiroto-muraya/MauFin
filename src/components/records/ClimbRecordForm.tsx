@@ -5,6 +5,7 @@ import {
   startTransition,
   useActionState,
   useCallback,
+  useMemo,
   useState,
 } from "react";
 import { Form } from "react-aria-components";
@@ -16,9 +17,15 @@ import { AppAlert } from "@/components/ui/AppAlert";
 import { AppButton } from "@/components/ui/AppButton";
 import { AppLink } from "@/components/ui/AppLink";
 import { AppRadioGroup } from "@/components/ui/AppRadioGroup";
+import { AppSelect } from "@/components/ui/AppSelect";
 import { AppTextField } from "@/components/ui/AppTextField";
 import { myPageTabPath } from "@/config/navigation";
 import { WEATHER_OPTIONS } from "@/config/records";
+import {
+  listPrefectures,
+  type MountainOption,
+  mountainsInPrefecture,
+} from "@/lib/mountains/options";
 import { submitClimbRecord } from "@/lib/records/formAction";
 import {
   type ClimbRecordFormState,
@@ -33,6 +40,8 @@ type ClimbRecordFormProps = {
    * サーバー側で決めた値を受け取り、描画がサーバーとクライアントで食い違わないようにする。
    */
   today: string;
+  /** 登った山の選択肢。mountainsの全件で、サーバー側で取得して渡す。 */
+  mountains: readonly MountainOption[];
 };
 
 /**
@@ -45,7 +54,7 @@ type ClimbRecordFormProps = {
  * フォームをリセットし、登録に失敗したときに入力が消えてしまう。登録できたときだけ、
  * 入力欄を作り直して空に戻す。
  */
-export function ClimbRecordForm({ today }: ClimbRecordFormProps) {
+export function ClimbRecordForm({ today, mountains }: ClimbRecordFormProps) {
   const [photos, setPhotos] = useState<SelectedPhoto[]>([]);
 
   const action = useCallback(
@@ -107,11 +116,9 @@ export function ClimbRecordForm({ today }: ClimbRecordFormProps) {
         key={state.createdRecord?.id ?? "draft"}
         className="flex flex-col gap-5"
       >
-        <AppTextField
-          name={RECORD_FIELD.mountainName}
-          label="登った山"
-          defaultValue={state.values.mountainName}
-          placeholder="高尾山"
+        <MountainField
+          mountains={mountains}
+          defaultMountainId={state.values.mountainId}
         />
 
         {/* 登山記録は登った後に残すため、未来の日付は選ばせない。送信時にも同じ規則で確かめる。 */}
@@ -158,5 +165,63 @@ export function ClimbRecordForm({ today }: ClimbRecordFormProps) {
         {isPending ? "登録中…" : "登山記録を登録"}
       </AppButton>
     </Form>
+  );
+}
+
+type MountainFieldProps = {
+  mountains: readonly MountainOption[];
+  defaultMountainId: string;
+};
+
+/**
+ * 登った山の選択。先に県を選ぶと、その県の山だけが山のプルダウンに出る。
+ * 県は絞り込みのための入力で、APIには送らない。県と地方は、選んだ山から決まる。
+ */
+function MountainField({ mountains, defaultMountainId }: MountainFieldProps) {
+  const prefectures = useMemo(() => listPrefectures(mountains), [mountains]);
+  const [mountainId, setMountainId] = useState<string>(defaultMountainId);
+  const [prefecture, setPrefecture] = useState<string>(
+    () =>
+      mountains.find((mountain) => String(mountain.id) === defaultMountainId)
+        ?.region ?? "",
+  );
+  const mountainsInSelected = useMemo(
+    () =>
+      prefecture === "" ? [] : mountainsInPrefecture(mountains, prefecture),
+    [mountains, prefecture],
+  );
+
+  return (
+    <div className="flex flex-col gap-5">
+      <AppSelect
+        name={RECORD_FIELD.prefecture}
+        label="都道府県"
+        placeholder="都道府県を選んでください"
+        options={prefectures.map((value) => ({ value, label: value }))}
+        selectedKey={prefecture === "" ? null : prefecture}
+        onSelectionChange={(key) => {
+          setPrefecture(key === null ? "" : String(key));
+          // 県を変えたら、前の県の山を選んだままにしない。
+          setMountainId("");
+        }}
+      />
+      <AppSelect
+        name={RECORD_FIELD.mountainId}
+        label="登った山"
+        isRequired
+        isDisabled={prefecture === ""}
+        placeholder={
+          prefecture === "" ? "先に県を選んでください" : "山を選んでください"
+        }
+        options={mountainsInSelected.map((mountain) => ({
+          value: String(mountain.id),
+          label: mountain.name,
+        }))}
+        selectedKey={mountainId === "" ? null : mountainId}
+        onSelectionChange={(key) =>
+          setMountainId(key === null ? "" : String(key))
+        }
+      />
+    </div>
   );
 }

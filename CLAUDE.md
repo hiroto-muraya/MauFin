@@ -92,7 +92,9 @@ Next.js (App Router) + Supabase + Tailwind CSS のアプリケーション。パ
 | `POST /api/mountains/[mountainId]/plans` | 登山計画登録。登山日必須・過去日不可、ルート未入力は「未定」、宿泊ありなら場所必須、時刻は30分刻み(HH:MM)                                                                                                                                       |
 | `POST /api/plans/[planId]/document`      | 登山計画書の新規作成。計画の内容を引き継ぎ(上書き指定可)、氏名・連絡先・緊急連絡先は必須。既存なら409                                                                                                                                           |
 | `PUT /api/plans/[planId]/document`       | 登山計画書の更新(404あり)                                                                                                                                                                                                                       |
-| `POST /api/records`                      | 登山記録登録。`multipart/form-data`(`mountain_name` `climbed_date` `weather` `comment` `photos`複数)。登山日・天候(4択)・写真1枚以上が必須。写真はStorageへ保存し `climb_record_photos` に登録。**写真は3枚・合計4MBまで**(Netlifyのリクエスト本文の上限6MBに合わせた値)、JPEG/PNG/WebP/GIF/HEICのみ。値は `src/config/records.ts`。画面側は、写真を選んだ時点でJPEGへ変換・縮小してから送る(HEICはChrome等で読めないため変換。長辺2048px・1枚約1.3MB以下、Exifは消える。`src/lib/records/photoProcessing.ts`) |
+| `POST /api/records`                      | 登山記録登録。`multipart/form-data`(`mountain_id`(必須。mountainsのid。山名はAPIが保存時に入れる) `climbed_date` `weather` `comment` `photos`複数)。登山日・天候(4択)・写真1枚以上が必須。写真はStorageへ保存し `climb_record_photos` に登録。**写真は3枚・合計4MBまで**(Netlifyのリクエスト本文の上限6MBに合わせた値)、JPEG/PNG/WebP/GIF/HEICのみ。値は `src/config/records.ts`。画面側は、写真を選んだ時点でJPEGへ変換・縮小してから送る(HEICはChrome等で読めないため変換。長辺2048px・1枚約1.3MB以下、Exifは消える。`src/lib/records/photoProcessing.ts`) |
+
+- 登山記録マップ: `/records`(地方選択)→`/records/[region]`(地方の地図、ピン・詳細)。記録の山(`climb_records.mountain_id` → `mountains.region`)から地方を決める。地図は @svg-maps/japan(CC BY 4.0、画面に出典表記が必要)。列追加のSQLは `docs/db/record-mountain-id.sql`(本番反映の前に実行すること)
 
 ## 7. 完了済み(2026-11-10時点、村谷が確認)
 

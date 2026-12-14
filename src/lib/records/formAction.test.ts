@@ -25,7 +25,8 @@ const PHOTO = new File(["x"], "summit.jpg", { type: "image/jpeg" });
 const CREATED_RECORD: ClimbRecord = {
   id: 1,
   user_id: "00000000-0000-0000-0000-000000000000",
-  mountain_name: null,
+  mountain_id: 1,
+  mountain_name: "高尾山",
   climbed_date: PAST_DATE,
   weather: "晴れ",
   comment: null,
@@ -37,7 +38,7 @@ const INITIAL_STATE = createInitialClimbRecordFormState(PAST_DATE);
 function createFormData(overrides: Record<string, string> = {}): FormData {
   const formData = new FormData();
   const fields: Record<string, string> = {
-    [RECORD_FIELD.mountainName]: "",
+    [RECORD_FIELD.mountainId]: "1",
     [RECORD_FIELD.climbedDate]: PAST_DATE,
     [RECORD_FIELD.weather]: "晴れ",
     [RECORD_FIELD.comment]: "",
@@ -66,13 +67,13 @@ beforeEach(() => {
 describe("submitClimbRecord", () => {
   it("入力値と写真をAPIへ送る内容に変換して渡す", async () => {
     await submit({
-      [RECORD_FIELD.mountainName]: "  高尾山  ",
+      [RECORD_FIELD.mountainId]: "12",
       [RECORD_FIELD.weather]: "雪",
       [RECORD_FIELD.comment]: "樹氷がきれいだった",
     });
 
     expect(createClimbRecord).toHaveBeenCalledWith({
-      mountain_name: "高尾山",
+      mountain_id: 12,
       climbed_date: PAST_DATE,
       weather: "雪",
       comment: "樹氷がきれいだった",
@@ -80,15 +81,21 @@ describe("submitClimbRecord", () => {
     });
   });
 
-  it("未入力の任意項目はnullで渡す", async () => {
-    await submit({
-      [RECORD_FIELD.mountainName]: "   ",
-      [RECORD_FIELD.comment]: "",
-    });
+  it("コメントが未入力ならnullで渡す", async () => {
+    await submit({ [RECORD_FIELD.comment]: "" });
 
     expect(createClimbRecord).toHaveBeenCalledWith(
-      expect.objectContaining({ mountain_name: null, comment: null }),
+      expect.objectContaining({ comment: null }),
     );
+  });
+
+  it("山が未選択ならAPIを呼ばずに項目のエラーを返す", async () => {
+    const state = await submit({ [RECORD_FIELD.mountainId]: "" });
+
+    expect(createClimbRecord).not.toHaveBeenCalled();
+    expect(state.fieldErrors).toEqual({
+      [RECORD_FIELD.mountainId]: CLIMB_RECORD_FIELD_MESSAGES.mountainRequired,
+    });
   });
 
   it("写真が無ければAPIを呼ばずに項目のエラーを返す", async () => {
@@ -124,23 +131,23 @@ describe("submitClimbRecord", () => {
       message: CLIMB_RECORD_MESSAGES.unavailable,
     });
 
-    const state = await submit({ [RECORD_FIELD.mountainName]: "高尾山" });
+    const state = await submit({ [RECORD_FIELD.mountainId]: "12" });
 
     expect(state.formError).toBe(CLIMB_RECORD_MESSAGES.unavailable);
     expect(state.createdRecord).toBeNull();
-    expect(state.values.mountainName).toBe("高尾山");
+    expect(state.values.mountainId).toBe("12");
   });
 
   // 同じ記録を二重に登録しないよう、続けて別の記録を書ける状態に戻す。
   it("登録できたら記録を返し、入力を初期値へ戻す", async () => {
     const state = await submit({
-      [RECORD_FIELD.mountainName]: "高尾山",
+      [RECORD_FIELD.mountainId]: "12",
       [RECORD_FIELD.comment]: "楽しかった",
     });
 
     expect(state.createdRecord).toEqual(CREATED_RECORD);
     expect(state.formError).toBeNull();
-    expect(state.values.mountainName).toBe("");
+    expect(state.values.mountainId).toBe("");
     expect(state.values.weather).toBe("");
     expect(state.values.comment).toBe("");
   });
