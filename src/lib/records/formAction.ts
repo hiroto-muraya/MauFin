@@ -1,5 +1,6 @@
 import { isWeather } from "@/config/records";
 import { readField, toNullable } from "@/lib/formData";
+import { parseSerialId } from "@/lib/id";
 import { todayPlanDate } from "@/lib/plans/date";
 import { createClimbRecord } from "@/lib/records/client";
 import {
@@ -15,7 +16,7 @@ export function readClimbRecordFormValues(
   formData: FormData,
 ): ClimbRecordFormValues {
   return {
-    mountainName: readField(formData, RECORD_FIELD.mountainName),
+    mountainId: readField(formData, RECORD_FIELD.mountainId),
     climbedDate: readField(formData, RECORD_FIELD.climbedDate),
     weather: readField(formData, RECORD_FIELD.weather),
     comment: readField(formData, RECORD_FIELD.comment),
@@ -30,12 +31,13 @@ export function toClimbRecordRequest(
   values: ClimbRecordFormValues,
   photos: readonly File[],
 ): ClimbRecordRequest | null {
-  if (!isWeather(values.weather)) {
+  const mountainId = parseSerialId(values.mountainId);
+  if (mountainId === null || !isWeather(values.weather)) {
     return null;
   }
 
   return {
-    mountain_name: toNullable(values.mountainName),
+    mountain_id: mountainId,
     climbed_date: values.climbedDate,
     weather: values.weather,
     comment: toNullable(values.comment),

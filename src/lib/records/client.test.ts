@@ -10,7 +10,7 @@ const { createClimbRecord, toClimbRecordFormData } = await import(
 const PHOTO = new File(["x"], "summit.jpg", { type: "image/jpeg" });
 
 const REQUEST: ClimbRecordRequest = {
-  mountain_name: "高尾山",
+  mountain_id: 1,
   climbed_date: "2026-09-20",
   weather: "晴れ",
   comment: "山頂は混んでいた",
@@ -20,6 +20,7 @@ const REQUEST: ClimbRecordRequest = {
 const CREATED_RECORD: ClimbRecord = {
   id: 1,
   user_id: "00000000-0000-0000-0000-000000000000",
+  mountain_id: 1,
   mountain_name: "高尾山",
   climbed_date: "2026-09-20",
   weather: "晴れ",
@@ -60,7 +61,7 @@ describe("toClimbRecordFormData", () => {
       photos: [PHOTO, second],
     });
 
-    expect(formData.get("mountain_name")).toBe("高尾山");
+    expect(formData.get("mountain_id")).toBe("1");
     expect(formData.get("climbed_date")).toBe("2026-09-20");
     expect(formData.get("weather")).toBe("晴れ");
     expect(formData.get("comment")).toBe("山頂は混んでいた");
@@ -72,11 +73,10 @@ describe("toClimbRecordFormData", () => {
   it("未入力の任意項目は送らない", () => {
     const formData = toClimbRecordFormData({
       ...REQUEST,
-      mountain_name: null,
       comment: null,
     });
 
-    expect(formData.has("mountain_name")).toBe(false);
+    expect(formData.has("mountain_id")).toBe(true);
     expect(formData.has("comment")).toBe(false);
   });
 });

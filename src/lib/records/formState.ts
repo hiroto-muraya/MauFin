@@ -8,7 +8,9 @@ import type { ClimbRecord } from "@/lib/records/types";
  * そのまま該当の入力へ結び付けられる。
  */
 export const RECORD_FIELD = {
-  mountainName: "mountain_name",
+  /** 県の選択。山を絞り込むためだけの入力で、APIには送らない。 */
+  prefecture: "prefecture",
+  mountainId: "mountain_id",
   climbedDate: "climbed_date",
   weather: "weather",
   comment: "comment",
@@ -24,7 +26,8 @@ export type FieldErrors = Record<string, string>;
  * 写真は文字列にできないため含めず、フォーム側の状態で持ち続ける。
  */
 export type ClimbRecordFormValues = {
-  mountainName: string;
+  /** mountainsのid。選択前は空文字。 */
+  mountainId: string;
   climbedDate: string;
   weather: string;
   comment: string;
@@ -48,7 +51,7 @@ export function createInitialClimbRecordFormValues(
   today: string,
 ): ClimbRecordFormValues {
   return {
-    mountainName: "",
+    mountainId: "",
     climbedDate: today,
     weather: "",
     comment: "",

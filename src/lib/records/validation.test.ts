@@ -4,6 +4,7 @@ import { CLIMB_RECORD_FIELD_MESSAGES } from "@/lib/records/messages";
 import {
   validateClimbedDate,
   validateClimbRecordForm,
+  validateMountainId,
   validatePhotos,
   validateWeather,
 } from "@/lib/records/validation";
@@ -98,10 +99,25 @@ describe("validatePhotos の上限", () => {
   });
 });
 
+describe("validateMountainId", () => {
+  it("山のidなら通す", () => {
+    expect(validateMountainId("12")).toBeNull();
+  });
+
+  it("未選択や数字でない値は誤りにする", () => {
+    for (const value of ["", "abc", "1.5", "-1"]) {
+      expect(validateMountainId(value)).toBe(
+        CLIMB_RECORD_FIELD_MESSAGES.mountainRequired,
+      );
+    }
+  });
+});
+
 describe("validateClimbRecordForm", () => {
   it("誤りの無い入力なら空を返す", () => {
     const values = {
       ...createInitialClimbRecordFormValues(TODAY),
+      mountainId: "12",
       weather: "晴れ",
     };
 
@@ -112,6 +128,7 @@ describe("validateClimbRecordForm", () => {
     const values = { ...createInitialClimbRecordFormValues(""), weather: "" };
 
     expect(validateClimbRecordForm(values, [], TODAY)).toEqual({
+      mountain_id: CLIMB_RECORD_FIELD_MESSAGES.mountainRequired,
       climbed_date: CLIMB_RECORD_FIELD_MESSAGES.climbedDateRequired,
       weather: CLIMB_RECORD_FIELD_MESSAGES.weatherRequired,
       photos: CLIMB_RECORD_FIELD_MESSAGES.photosRequired,

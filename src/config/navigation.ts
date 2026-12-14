@@ -9,6 +9,7 @@ export const APP_ROUTES = {
   searchResults: "/search/results",
   mountains: "/mountains",
   plans: "/plans",
+  records: "/records",
   newRecord: "/records/new",
   myPage: "/mypage",
 } as const;
@@ -47,6 +48,11 @@ export const MYPAGE_TAB_PARAM = "tab";
  */
 export function myPageTabPath(tab: MyPageTab): string {
   return `${APP_ROUTES.myPage}?${MYPAGE_TAB_PARAM}=${tab}`;
+}
+
+/** 登山記録マップの、地方ごとの画面のパス。 */
+export function recordRegionPath(regionId: string): string {
+  return `${APP_ROUTES.records}/${regionId}`;
 }
 
 /** 山詳細画面のパス。IDが動的に決まるため、定数ではなく関数で組み立てる。 */
@@ -103,6 +109,7 @@ export function climbPlanDocumentApiPath(planId: number): string {
 export const HEADER_NAVIGATION_ITEMS = [
   { href: APP_ROUTES.search, label: "山を探す", icon: "search" },
   { href: APP_ROUTES.plans, label: "登山計画", icon: "plan" },
+  { href: APP_ROUTES.records, label: "登山記録", icon: "record" },
 ] as const;
 
 export const HOME_ACTIONS = [

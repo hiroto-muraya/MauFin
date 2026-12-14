@@ -16,6 +16,7 @@ export const CLIMB_RECORD_MESSAGES = {
 
 /** 項目ごとの文言。react-aria の `Form validationErrors` へ入力名をキーにして配る。 */
 export const CLIMB_RECORD_FIELD_MESSAGES = {
+  mountainRequired: "登った山を選んでください",
   climbedDateRequired: "登山日を入力してください",
   climbedDateInvalid: "登山日は日付で入力してください",
   climbedDateFuture: "登山日は本日以前の日付を選んでください",
